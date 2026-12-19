@@ -309,11 +309,6 @@ h1{font-family:var(--sans);font-weight:700;font-size:28px;letter-spacing:-.03em;
 .delta{color:var(--muted)}
 .delta.up,.delta.down{color:var(--muted)}
 .personal-row{border-bottom:1px solid var(--line);color:var(--ink)}
-.board-extra-hidden{display:none !important}
-.show-all-btn{background:none;border:none;color:var(--muted);font-family:var(--sans);font-size:14px;
-  font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:10px 0 2px;cursor:pointer}
-.show-all-btn:hover{color:var(--ink)}
-.show-all-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .summary{margin-top:44px;border-top:none;padding-top:0}
 .summary h2{font-family:var(--sans);font-weight:700;font-size:20px;letter-spacing:-.02em;text-transform:none;
   color:var(--ink);margin-bottom:4px}
@@ -387,6 +382,46 @@ html[data-theme="dark"]{
 html[data-theme="dark"] ::selection{background:rgba(130,150,255,.30)}
 html[data-theme="dark"] .stage{border:1px solid var(--line)}
 html[data-theme="dark"] .a2hs-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}
+/* ---------- person detail ---------- */
+.person-photo-btn{background:none;border:none;padding:0;margin:0;cursor:pointer;font-family:var(--sans);
+  color:inherit;display:flex;align-items:center;gap:10px;text-align:left}
+.person-photo-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.tree-person-btn{flex-direction:column;gap:0;width:100%;text-align:center;align-items:center}
+.tree-person-btn .tree-name{cursor:pointer}
+.person-backdrop{position:fixed;inset:0;background:var(--backdrop);z-index:90;display:flex;align-items:stretch;justify-content:center}
+.person-sheet{outline:none;background:var(--bg);color:var(--ink);width:100%;max-width:680px;height:100dvh;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (min-width:720px){
+  .person-backdrop{align-items:center;padding:24px}
+  .person-sheet{height:auto;max-height:calc(100dvh - 48px);border:1px solid var(--line-dark);border-radius:12px}
+}
+.person-inner{max-width:560px;margin:0 auto;padding:18px 22px calc(44px + env(safe-area-inset-bottom))}
+.person-close{position:sticky;top:10px;float:right;width:38px;height:38px;border:1px solid var(--line-dark);
+  background:var(--bg);color:var(--muted);border-radius:3px;font-size:20px;line-height:1;cursor:pointer;z-index:2}
+.person-close:hover{color:var(--ink)}
+.person-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.person-head{display:flex;gap:20px;align-items:flex-end;margin-top:26px;clear:both}
+.person-photo{width:112px;height:112px;border-radius:3px;object-fit:cover;background:var(--photo-bg);
+  border:1px solid var(--photo-border);flex-shrink:0}
+.person-head h2{font-family:var(--sans);font-weight:800;font-size:42px;letter-spacing:-.035em;line-height:1;color:var(--ink)}
+.person-context{margin-top:8px;font-size:14px;line-height:1.45;color:var(--muted)}
+.person-section{margin-top:38px;border-top:1px solid var(--ink);padding-top:14px}
+.person-section h3{font-family:var(--sans);font-weight:700;font-size:20px;letter-spacing:-.02em;color:var(--ink);margin-bottom:4px}
+.person-row{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:10px 0;border-bottom:1px solid var(--line)}
+.person-row:last-child{border-bottom:none}
+.person-row .pr-label{font-size:14px;color:var(--muted)}
+.person-row .pr-value{font-size:15px;font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.person-row .pr-value .pr-sub{font-weight:400;color:var(--muted)}
+.person-spark{margin-top:10px}
+.person-spark svg{width:100%;height:auto;display:block}
+.person-spark-meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--faint);margin-top:4px;font-variant-numeric:tabular-nums}
+@media (max-width:430px){
+  .person-inner{padding-left:18px;padding-right:18px}
+  .person-photo{width:88px;height:88px}
+  .person-head h2{font-size:36px}
+  .person-row .pr-value{white-space:normal}
+}
+
 </style>
 </head>
 <body>
@@ -412,8 +447,8 @@ html[data-theme="dark"] .a2hs-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}
     <div class="tree" aria-label="Family tree: Great Great Grandma, then uncles Jadon and Jordan, then siblings Austin, Jacob and Ella, and their cousin Ethan">
       <svg class="tree-svg" viewBox="0 0 720 346" preserveAspectRatio="none" aria-hidden="true"><path class="branch" d="M360,32 L360,44"/><path class="branch" d="M238,44 L482,44"/><path class="branch" d="M238,44 L238,62"/><path class="branch" d="M482,44 L482,62"/><path class="branch" d="M360,44 L360,188"/><path class="branch" d="M130,188 L605,188"/><path class="branch" d="M130,188 L130,204"/><path class="branch" d="M274,188 L274,204"/><path class="branch" d="M418,188 L418,204"/><path class="branch" d="M605,188 L605,204"/></svg>
       <span class="gg-label">Great Great Grandma</span>
-      <div class="tree-person uncle" style="left:33%;top:62px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jadon-photo.jpg" alt="Jadon" loading="eager"><span class="tree-name">Jadon</span><span class="tree-value" data-hero-person="Jadon"></span></div><div class="tree-person uncle" style="left:67%;top:62px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jordan.jpg" alt="Jordan" loading="eager"><span class="tree-name">Jordan</span><span class="tree-value" data-hero-person="Jordan"></span></div>
-      <div class="tree-person " style="left:18%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/austin.jpg" alt="Austin" loading="eager"><span class="tree-name">Austin</span><span class="tree-value" data-hero-person="Austin"></span></div><div class="tree-person " style="left:38%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jacob-photo.jpg" alt="Jacob" loading="eager"><span class="tree-name">Jacob</span><span class="tree-value" data-hero-person="Jacob"></span></div><div class="tree-person " style="left:58%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/ella-photo.jpg" alt="Ella" loading="eager"><span class="tree-name">Ella</span><span class="tree-value" data-hero-person="Ella"></span><span class="tree-guest">Guest</span></div><div class="tree-person " style="left:84%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/ethan.jpg" alt="Ethan" loading="eager"><span class="tree-name">Ethan</span><span class="tree-value" data-hero-person="Ethan"></span></div>
+      <div class="tree-person uncle" style="left:33%;top:62px"><button type="button" class="person-photo-btn tree-person-btn" data-person="Jadon" aria-label="View Jadon&rsquo;s stats"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jadon-photo.jpg" alt="Jadon" loading="eager"><span class="tree-name">Jadon</span><span class="tree-value" data-hero-person="Jadon"></span></button></div><div class="tree-person uncle" style="left:67%;top:62px"><button type="button" class="person-photo-btn tree-person-btn" data-person="Jordan" aria-label="View Jordan&rsquo;s stats"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jordan.jpg" alt="Jordan" loading="eager"><span class="tree-name">Jordan</span><span class="tree-value" data-hero-person="Jordan"></span></button></div>
+      <div class="tree-person" style="left:18%;top:204px"><button type="button" class="person-photo-btn tree-person-btn" data-person="Austin" aria-label="View Austin&rsquo;s stats"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/austin.jpg" alt="Austin" loading="eager"><span class="tree-name">Austin</span><span class="tree-value" data-hero-person="Austin"></span></button></div><div class="tree-person" style="left:38%;top:204px"><button type="button" class="person-photo-btn tree-person-btn" data-person="Jacob" aria-label="View Jacob&rsquo;s stats"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jacob-photo.jpg" alt="Jacob" loading="eager"><span class="tree-name">Jacob</span><span class="tree-value" data-hero-person="Jacob"></span></button></div><div class="tree-person" style="left:58%;top:204px"><button type="button" class="person-photo-btn tree-person-btn" data-person="Ella" aria-label="View Ella&rsquo;s stats"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/ella-photo.jpg" alt="Ella" loading="eager"><span class="tree-name">Ella</span><span class="tree-value" data-hero-person="Ella"></span></button><span class="tree-guest">Guest</span></div><div class="tree-person" style="left:84%;top:204px"><button type="button" class="person-photo-btn tree-person-btn" data-person="Ethan" aria-label="View Ethan&rsquo;s stats"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/ethan.jpg" alt="Ethan" loading="eager"><span class="tree-name">Ethan</span><span class="tree-value" data-hero-person="Ethan"></span></button></div>
     </div>
     <div class="hero-stats" id="hero-stats" hidden>
       <div class="hs-big">
@@ -505,6 +540,16 @@ html[data-theme="dark"] .a2hs-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}
 
 </div>
 
+
+<div id="person-backdrop" class="person-backdrop hidden">
+  <div id="person-sheet" class="person-sheet" role="dialog" aria-modal="true" aria-labelledby="person-name" tabindex="-1">
+    <div class="person-inner">
+      <button type="button" id="person-close" class="person-close" aria-label="Close">&times;</button>
+      <div id="person-content"></div>
+    </div>
+  </div>
+</div>
+
 <script src="https://auswoo.github.io/garmin-leaderboard/data.js"></script>
 <script src="https://auswoo.github.io/garmin-leaderboard/seasons.js"></script>
 <script>
@@ -548,6 +593,12 @@ function setThemeColors() {
 }
 setThemeColors();
  function avatarHtml(name, highlighted) { const cls = highlighted ? " avatar-leader" : ""; if (AVATARS[name]) { return '<img class="avatar' + cls + '" src="' + AVATARS[name] + '" alt="">'; } return '<span class="avatar-fallback' + cls + '" style="color:' + (CHART_COLORS[name] || ACCENT) + '">' + name.charAt(0) + '</span>'; }
+ // Photo + name as one real button that opens the person's detail screen.
+ function personButtonHtml(name, highlighted, nameCls) {
+   return '<button type="button" class="person-photo-btn" data-person="' + name + '" aria-label="View ' + name + '&rsquo;s stats">'
+     + avatarHtml(name, highlighted)
+     + '<span class="race-name' + (nameCls ? ' ' + nameCls : '') + '">' + name + '</span></button>';
+ }
  function expandableRow(rank, name, valHtml, panelHtml, subline, delta) {
   const btn = document.createElement("button");
   btn.className = "row";
@@ -647,14 +698,12 @@ function ringHtml(value, max, hueFn, display) {
 }
 const recoveryColor = (frac) => { const v = frac * 100; if (v < 34) return DARK_SCHEME ? "#f87171" : "#e5484d"; if (v <= 66) return DARK_SCHEME ? "#f0a832" : "#b45309"; return DARK_SCHEME ? "#4ade80" : "#1c7c3c"; };
 const strainColor = (frac) => 'hsl(' + Math.round(215 + frac * 65) + ', ' + (DARK_SCHEME ? '80%, 68%' : '75%, 42%') + ')';
-function renderBoard(container, title, ranked, opts) {
+function renderBoard(container, title, ranked) {
   const sec = document.createElement("div");
   sec.className = "board";
   const h = document.createElement("h2");
   h.textContent = title;
   sec.appendChild(h);
-  const collapsible = !!(opts && opts.topN && ranked.length > opts.topN);
-  const extraEls = [];
   ranked.forEach((entry, idx) => {
     const [btn, panel] = expandableRow(idx + 1, entry.person.name, entry.valHtml, entry.panelHtml, entry.subline, entry.delta);
     btn.style.animationDelay = (idx * 50) + "ms";
@@ -664,36 +713,10 @@ function renderBoard(container, title, ranked, opts) {
       const ringText = btn.querySelector(".ring text");
       if (ringText && ringText.setAttribute) ringText.setAttribute("fill", ACCENT);
     }
-    if (collapsible && idx >= opts.topN) {
-      btn.classList.add("board-extra-hidden");
-      panel.classList.add("board-extra-hidden");
-      extraEls.push(btn, panel);
-    }
     sec.appendChild(btn);
     sec.appendChild(panel);
   });
-  if (collapsible) {
-    const more = document.createElement("button");
-    more.type = "button";
-    more.className = "show-all-btn";
-    more.textContent = "Show all";
-    more.setAttribute("aria-expanded", "false");
-    more.addEventListener("click", () => {
-      const open = more.getAttribute("aria-expanded") !== "true";
-      extraEls.forEach((el) => el.classList.toggle("board-extra-hidden", !open));
-      if (!open) extraEls.forEach((el) => {
-        if (el.classList.contains("panel")) el.classList.remove("open");
-        if (el.classList.contains("row")) el.setAttribute("aria-expanded", "false");
-      });
-      more.textContent = open ? "Show less" : "Show all";
-      more.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    sec.appendChild(more);
-  }
   container.appendChild(sec);
-}
-function collapseShowAllBoards() {
-  document.querySelectorAll(".show-all-btn[aria-expanded=\"true\"]").forEach((b) => b.click());
 }
 
 
@@ -1013,7 +1036,7 @@ function renderDaily(dayIdx) {
     delta: deltaHtml(p.recovery[dayIdx], p.recovery[dayIdx - 1], deltaLabel, fmtDiff),
     panelHtml: recoveryPanel(p, dayIdx),
     subline: roundHrvText(isToday ? p.hrvVsOwnToday : p.hrvVsOwnYesterday)
-  })), { topN: 3 });
+  })));
 
   const strainKey = isToday ? "strainToday" : "strainYesterday";
   renderBoard(box, isToday ? "Strain (Est., in progress)" : "Strain (Est.)",
@@ -1241,7 +1264,7 @@ function renderVersus() {
     const max = m.max || Math.max(r.av, r.bv);
     const row = (person, v, isWin) => {
       const w = (v == null || !max) ? 0 : v / max * 100;
-      return '<div class="race-row">' + avatarHtml(person.name) + '<span class="race-name' + (isWin ? ' vs-win' : '') + '">' + person.name + '</span><div class="race-track"><div class="race-fill" style="width:' + w + '%;background:' + (CHART_COLORS[person.name] || ACCENT) + '"></div></div><span class="race-pts' + (isWin ? ' vs-win' : '') + '">' + (v == null ? "—" : m.fmt(v)) + '</span></div>';
+      return '<div class="race-row">' + personButtonHtml(person.name, false, isWin ? 'vs-win' : '') + '<div class="race-track"><div class="race-fill" style="width:' + w + '%;background:' + (CHART_COLORS[person.name] || ACCENT) + '"></div></div><span class="race-pts' + (isWin ? ' vs-win' : '') + '">' + (v == null ? "—" : m.fmt(v)) + '</span></div>';
     };
     html += '<div class="board"><h2>' + m.label + '</h2><div class="points-race">'
       + row(p1, r.av, r.av > r.bv) + row(p2, r.bv, r.bv > r.av) + '</div>'
@@ -1304,7 +1327,7 @@ function renderWeekly() {
     person: p,
     valHtml: ringHtml(p.weekly.avgRecovery, 100, recoveryColor, p.weekly.avgRecovery),
     panelHtml: weeklyRecoveryPanel(p)
-  })), { topN: 3 });
+  })));
 
   renderBoard(box, "Avg strain (Est.)", [...MEMBERS].sort((a, b) => (b.weekly.avgStrain || 0) - (a.weekly.avgStrain || 0)).map((p) => ({
     person: p,
@@ -1360,7 +1383,7 @@ function renderMonthly() {
     person: p,
     valHtml: ringHtml(p.monthly.avgRecovery, 100, recoveryColor, p.monthly.avgRecovery),
     panelHtml: monthlyRecoveryPanel(p)
-  })), { topN: 3 });
+  })));
 
   renderBoard(box, "Avg strain (Est.)", [...MEMBERS].sort((a, b) => (b.monthly.avgStrain || 0) - (a.monthly.avgStrain || 0)).map((p) => ({
     person: p,
@@ -1484,12 +1507,12 @@ function renderPeopleStrip(view, dayIdx) {
   race.className = "points-race";
   race.innerHTML = ranked.map((entry) => {
     const isLeader = vsLeader && entry.rank === 1;
-    return '<div class="race-row"><span class="race-rank">' + entry.rank + '</span>' + avatarHtml(entry.person.name, entry.rank === 1) + '<span class="race-name' + (isLeader ? ' vs-win' : '') + '">' + entry.person.name + '</span><div class="race-track"><div class="race-fill" style="width:' + (maxPts ? entry.points / maxPts * 100 : 0) + '%;background:' + ACCENT + '"></div></div><span class="race-pts' + (isLeader ? ' vs-win' : '') + '">' + (isSeason ? entry.points + " pts" : isVersus ? entry.points + "/4" : entry.points + "/12") + '</span></div>';
+    return '<div class="race-row"><span class="race-rank">' + entry.rank + '</span>' + personButtonHtml(entry.person.name, entry.rank === 1, isLeader ? 'vs-win' : '') + '<div class="race-track"><div class="race-fill" style="width:' + (maxPts ? entry.points / maxPts * 100 : 0) + '%;background:' + ACCENT + '"></div></div><span class="race-pts' + (isLeader ? ' vs-win' : '') + '">' + (isSeason ? entry.points + " pts" : isVersus ? entry.points + "/4" : entry.points + "/12") + '</span></div>';
   }).join("")
   // True guest (Ella) gets a row in the top strip too, so she has a
   // profile-pic slot like everyone else, but no rank, bar, or points.
   + (isVersus ? "" : PEOPLE.filter((p) => p.guest).map((p) =>
-    '<div class="race-row"><span class="race-rank">—</span>' + avatarHtml(p.name) + '<span class="race-name">' + p.name + '</span><div class="race-track"></div><span class="race-pts">guest &middot; not scored</span></div>'
+    '<div class="race-row"><span class="race-rank">—</span>' + personButtonHtml(p.name) + '<div class="race-track"></div><span class="race-pts">guest &middot; not scored</span></div>'
   ).join(""));
   peopleStrip.appendChild(race);
 }
@@ -1689,7 +1712,6 @@ function tabFromHash() {
   return TABS.includes(h) ? h : "daily";
 }
 function setTab(view, push) {
-  collapseShowAllBoards();
   TABS.forEach((v) => {
     document.getElementById("tab-" + v).classList.toggle("active", v === view);
     document.getElementById("tab-" + v).setAttribute("aria-selected", v === view ? "true" : "false");
@@ -1758,6 +1780,7 @@ function applyTheme(theme, save) {
   });
   const activeTab = document.querySelector(".toggle button.active");
   renderPeopleStrip(activeTab ? activeTab.id.replace("tab-", "") : "daily", currentDay);
+  if (openPersonName) refreshPersonDetail();
 }
 document.getElementById("theme-toggle-btn").addEventListener("click", () => {
   const t = document.documentElement.getAttribute("data-theme");
@@ -1773,6 +1796,273 @@ if (SYSTEM_DARK.addEventListener) {
     if (saved !== "dark" && saved !== "light") applyTheme(e.matches ? "dark" : "light", false);
   });
 }
+// ---------- person detail screen ----------
+// Tapping a photo (tree, points strip, Versus) opens a full-screen
+// sheet of that person's stats. Everything is read from BOARD_DATA /
+// SEASON_DATA and the aggregates the tabs already computed; the only
+// recomputation is the per-board points split, which mirrors
+// overallScores()' distinct-rank 3/2/1 among MEMBERS so the parts
+// always sum to the strip total.
+var openPersonName = null;
+var personReturnFocus = null;
+var personPrevOverflow = "";
+const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][Math.min(n % 10, 4)] || "th");
+const recordedVals = (arr, idxs) => (idxs || arr.map((_, i) => i)).map((i) => arr[i]).filter((v) => v !== null && v !== undefined);
+const meanOf = (vals) => vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+const fmt1 = (v) => (v === null || v === undefined ? null : (Math.round(v * 10) / 10).toFixed(1));
+const cleanBest = (s) => (s && s !== "—" ? String(s).replace(/(\d+)\.0(?=\))/g, "$1") : null);
+
+function personPointsToday(p) {
+  const metrics = [
+    { label: "Steps", get: (q) => q.steps[LAST], fmt: (v) => fmt(v) },
+    { label: "Sleep", get: (q) => q.sleep[LAST], fmt: (v) => String(Math.round(v)) },
+    { label: "Recovery", get: (q) => q.recovery[LAST], fmt: (v) => String(Math.round(v)) },
+    { label: "Strain", get: (q) => q.strainToday, fmt: (v) => "~" + v },
+  ];
+  let total = 0;
+  const rows = metrics.map((m) => {
+    const v = m.get(p);
+    const ranked = MEMBERS.map((q) => ({ name: q.name, v: m.get(q) }))
+      .filter((e) => e.v !== null && e.v !== undefined)
+      .sort((a, b) => b.v - a.v);
+    let pts = 0, rank = null;
+    if (v !== null && v !== undefined) {
+      rank = 1 + ranked.filter((e) => e.v > v).length;
+      let lastV = null, lastPts = 0, distinct = 0;
+      ranked.forEach((e) => {
+        if (lastV === null || e.v !== lastV) {
+          distinct += 1;
+          lastPts = distinct === 1 ? 3 : distinct === 2 ? 2 : 1;
+          lastV = e.v;
+        }
+        if (e.name === p.name) pts = lastPts;
+      });
+    }
+    total += pts;
+    return { label: m.label, value: v === null || v === undefined ? null : m.fmt(v), rank: rank, pts: pts };
+  });
+  return { rows: rows, total: total };
+}
+
+function personSparkline(p) {
+  const vals = recordedVals(p.steps);
+  if (vals.length < 2) return "";
+  const W = 640, H = 170, PL = 8, PR = 8, PT = 14, PB = 10;
+  const max = Math.max.apply(null, vals);
+  const avg = meanOf(vals);
+  const n = p.steps.length;
+  const x = (i) => PL + (i / (n - 1)) * (W - PL - PR);
+  const y = (v) => PT + (1 - v / max) * (H - PT - PB);
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Steps per day, last ' + n + ' days">';
+  svg += '<line x1="' + PL + '" y1="' + y(avg) + '" x2="' + (W - PR) + '" y2="' + y(avg)
+    + '" stroke="' + CHART_TEXT + '" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>';
+  let seg = [];
+  const flush = () => {
+    if (seg.length > 1) svg += '<polyline points="' + seg.join(" ") + '" fill="none" stroke="' + ACCENT
+      + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    seg = [];
+  };
+  let lastPt = null;
+  p.steps.forEach((v, i) => {
+    if (v === null || v === undefined) { flush(); return; }
+    seg.push(x(i).toFixed(1) + "," + y(v).toFixed(1));
+    lastPt = [x(i), y(v)];
+  });
+  flush();
+  if (lastPt) svg += '<circle cx="' + lastPt[0] + '" cy="' + lastPt[1] + '" r="4" fill="' + ACCENT
+    + '" stroke="' + CHART_BG + '" stroke-width="1.5"/>';
+  svg += '</svg>';
+  return '<div class="person-spark">' + svg
+    + '<div class="person-spark-meta"><span>' + DAYS[0] + '</span>'
+    + '<span>avg ' + fmt(Math.round(avg)) + '/day &middot; best ' + fmt(max) + '</span>'
+    + '<span>' + DAYS[LAST] + '</span></div></div>';
+}
+
+function renderPersonDetail(p) {
+  const row = (label, value) => (value === null || value === undefined || value === "")
+    ? "" : '<div class="person-row"><span class="pr-label">' + label + '</span><span class="pr-value">' + value + '</span></div>';
+  const section = (title, rowsHtml) => rowsHtml
+    ? '<section class="person-section"><h3>' + title + '</h3>' + rowsHtml + '</section>' : "";
+  const sub = (s) => ' <span class="pr-sub">' + s + '</span>';
+
+  // Header context: today's points rank for members; guest line for Ella.
+  let context;
+  if (p.guest) {
+    const stepRank = p.steps[LAST] == null ? null
+      : 1 + PEOPLE.filter((q) => q.steps[LAST] != null && q.steps[LAST] > p.steps[LAST]).length;
+    context = (stepRank ? ordinal(stepRank) + " in steps today &middot; " : "")
+      + "Guest &middot; steps and distance only";
+  } else {
+    const scored = overallScores("daily", LAST);
+    const mine = scored.find((e) => e.person.name === p.name);
+    const rank = mine ? 1 + scored.filter((e) => e.points > mine.points).length : null;
+    const source = (p.name === "Jadon" || p.name === "Jacob") ? "Whoop" : "Garmin";
+    context = (rank ? ordinal(rank) + " today &middot; " + mine.points + "/12 points &middot; " : "") + source;
+  }
+
+  // Today
+  const bat = (p.battery && p.battery[LAST]) || [null, null, null];
+  const stages = p.stages ? p.stages[LAST] : null;
+  const ss = p.sleepStart ? p.sleepStart[LAST] : null;
+  const se = p.sleepEnd ? p.sleepEnd[LAST] : null;
+  let sleepSpan = null;
+  if (ss !== null && ss !== undefined && se !== null && se !== undefined) {
+    let dur = se - ss; if (dur <= 0) dur += 1440;
+    sleepSpan = fmtClock(ss) + " – " + fmtClock(se) + sub("(" + Math.floor(dur / 60) + "h " + String(dur % 60).padStart(2, "0") + "m)");
+  }
+  const todayRows =
+      row("Steps", p.steps[LAST] == null ? null : fmt(p.steps[LAST]))
+    + row("Distance", p.dist[LAST] == null ? null : p.dist[LAST].toFixed(2) + " mi")
+    + row("Sleep score", p.sleep[LAST] == null ? null : String(Math.round(p.sleep[LAST])))
+    + row("Sleep", sleepSpan)
+    + row("Sleep stages", stages ? "Deep " + stages[0] + "% &middot; Light " + stages[1] + "% &middot; REM " + stages[2] + "%" : null)
+    + row("Recovery", p.recovery[LAST] == null ? null : String(Math.round(p.recovery[LAST])))
+    + row("Strain", p.strainToday == null ? null : "~" + p.strainToday)
+    + row("HR load", !p.hrload || p.hrload[LAST] == null ? null : p.hrload[LAST].toFixed(2))
+    + row("HRV", p.hrv[LAST] == null ? null
+        : showHrv(p.hrv[LAST]) + (p.hrvBaseline30 == null ? "" : sub("vs own avg " + Math.round(p.hrvBaseline30))))
+    + row("Resting heart rate", p.rhr[LAST] == null ? null : Math.round(p.rhr[LAST]) + " bpm")
+    + row("Max heart rate", !p.maxhr || p.maxhr[LAST] == null ? null : Math.round(p.maxhr[LAST]) + " bpm")
+    + row("Body Battery", bat[0] == null ? null
+        : Math.round(bat[0]) + "%" + sub("now"
+          + (bat[1] == null ? "" : " &middot; +" + Math.round(bat[1]) + " charged")
+          + (bat[2] == null ? "" : " &middot; −" + Math.round(bat[2]) + " drained")))
+    + row("Stress", !p.stress || p.stress[LAST] == null ? null : String(Math.round(p.stress[LAST])));
+
+  // Points breakdown today (members only)
+  let pointsSection = "";
+  if (!p.guest) {
+    const pp = personPointsToday(p);
+    const rows = pp.rows.map((r) => row(r.label,
+      r.value === null ? "—" : r.value + sub("&middot; " + ordinal(r.rank) + " &middot; " + r.pts + "/3 pts"))).join("")
+      + row("Total", pp.total + "/12 points");
+    pointsSection = section("Points today", rows);
+  }
+
+  // This week (calendar week aggregates, same as the Weekly tab)
+  const w = p.weekly || {};
+  const wStepDays = recordedVals(p.steps, WEEK_IDXS).length;
+  const wDistDays = recordedVals(p.dist, WEEK_IDXS).length;
+  const wHrv = meanOf(recordedVals(p.hrv, WEEK_IDXS));
+  const wRhr = recordedVals(p.rhr, WEEK_IDXS);
+  const wBest = (arr) => {
+    let best = null;
+    WEEK_IDXS.forEach((i) => { if (arr[i] != null && (best === null || arr[i] > arr[best])) best = i; });
+    return best === null ? null : DAYS[best] + " (" + Math.round(arr[best]) + ")";
+  };
+  const weekRows =
+      row("Total steps", w.steps == null ? null : fmt(w.steps)
+        + (wStepDays ? sub("&middot; avg " + fmt(Math.round(w.steps / wStepDays)) + "/day") : ""))
+    + row("Total distance", !wDistDays || !w.dist ? null : w.dist.toFixed(2) + " mi"
+        + sub("&middot; avg " + (w.dist / wDistDays).toFixed(2) + "/day"))
+    + row("Average sleep", fmt1(w.avgSleep))
+    + row("Average recovery", w.avgRecovery == null ? null : String(Math.round(w.avgRecovery)))
+    + row("Average strain", fmt1(w.avgStrain))
+    + row("Total strain", w.totalStrain == null || (!p.guest && !w.totalStrain) ? null : String(Math.round(w.totalStrain)))
+    + row("Average HRV", wHrv === null ? null : String(Math.round(wHrv)))
+    + row("Lowest resting heart rate", wRhr.length ? Math.round(Math.min.apply(null, wRhr)) + " bpm" : null)
+    + row("Best sleep", p.guest ? null : wBest(p.sleep))
+    + row("Best recovery", p.guest ? null : wBest(p.recovery));
+
+  // Last 30 days
+  const mo = p.monthly || {};
+  const mStepDays = recordedVals(p.steps).length;
+  const mDistDays = recordedVals(p.dist).length;
+  const monthRows =
+      row("Total steps", mo.steps == null || !mStepDays ? null : fmt(mo.steps)
+        + sub("&middot; avg " + fmt(Math.round(mo.steps / mStepDays)) + "/day"))
+    + row("Total distance", !mDistDays || !mo.dist ? null : mo.dist.toFixed(2) + " mi"
+        + sub("&middot; avg " + (mo.dist / mDistDays).toFixed(2) + "/day"))
+    + row("Average sleep", fmt1(mo.avgSleep))
+    + row("Average recovery", mo.avgRecovery == null ? null : String(Math.round(mo.avgRecovery)))
+    + row("Average strain", fmt1(mo.avgStrain))
+    + row("Total strain", mo.totalStrain == null || !mo.totalStrain ? null : String(Math.round(mo.totalStrain)))
+    + row("Average HRV", mo.avgHrv == null ? null : String(Math.round(mo.avgHrv)))
+    + row("Lowest resting heart rate", mo.lowRhr == null || mo.lowRhr >= 999 ? null : Math.round(mo.lowRhr) + " bpm")
+    + row("Best sleep", cleanBest(mo.bestSleep))
+    + row("Best recovery", cleanBest(mo.bestRec));
+
+  // Lifetime (season weeks won; members only)
+  let lifetimeSection = "";
+  if (!p.guest && SEASON && SEASON.weeks && SEASON.weeks.length) {
+    const cats = [["steps", "Steps"], ["sleep", "Sleep"], ["recovery", "Recovery"],
+                  ["strain", "Strain"], ["overall", "Overall"]];
+    const wins = {}; cats.forEach(([k]) => { wins[k] = 0; });
+    let played = 0, lifetimePts = 0;
+    SEASON.weeks.forEach((wk) => {
+      if ((wk.played || Object.keys(wk.values || {})).includes(p.name)) played += 1;
+      cats.forEach(([k]) => { if ((wk.winners[k] || []).includes(p.name)) wins[k] += 1; });
+      lifetimePts += (wk.points || {})[p.name] || 0;
+    });
+    const rows = cats.map(([k, label]) => row(label + " weeks won", String(wins[k]))).join("")
+      + row("Weeks played", String(played))
+      + row("Lifetime points", String(lifetimePts));
+    lifetimeSection = section("Lifetime", rows);
+  }
+
+  const spark = personSparkline(p);
+  return '<div class="person-head">'
+    + (AVATARS[p.name] ? '<img class="person-photo" src="' + AVATARS[p.name] + '" alt="">' : '')
+    + '<div><h2 id="person-name">' + p.name + '</h2>'
+    + '<p class="person-context">' + context + '</p></div></div>'
+    + section("Today", todayRows)
+    + pointsSection
+    + section("This week", weekRows)
+    + section("Last 30 days", monthRows)
+    + (spark ? '<section class="person-section"><h3>Steps, last ' + DAYS.length + ' days</h3>' + spark + '</section>' : '')
+    + lifetimeSection;
+}
+
+function refreshPersonDetail() {
+  const p = PEOPLE.find((q) => q.name === openPersonName);
+  if (p) document.getElementById("person-content").innerHTML = renderPersonDetail(p);
+}
+function openPerson(name, trigger) {
+  const p = PEOPLE.find((q) => q.name === name);
+  if (!p) return;
+  openPersonName = name;
+  personReturnFocus = trigger || document.activeElement;
+  refreshPersonDetail();
+  const bd = document.getElementById("person-backdrop");
+  bd.classList.remove("hidden");
+  document.getElementById("person-sheet").scrollTop = 0;
+  personPrevOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  // Focus the sheet, not the close button: opening via Enter on a
+  // photo must not let the same keypress land on Close.
+  document.getElementById("person-sheet").focus();
+}
+function closePerson() {
+  const bd = document.getElementById("person-backdrop");
+  if (bd.classList.contains("hidden")) return;
+  bd.classList.add("hidden");
+  openPersonName = null;
+  document.body.style.overflow = personPrevOverflow;
+  if (personReturnFocus && personReturnFocus.focus) personReturnFocus.focus();
+  personReturnFocus = null;
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest ? e.target.closest("[data-person]") : null;
+  if (btn) openPerson(btn.dataset.person, btn);
+});
+document.getElementById("person-close").addEventListener("click", closePerson);
+document.getElementById("person-backdrop").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) closePerson();
+});
+document.addEventListener("keydown", (e) => {
+  const bd = document.getElementById("person-backdrop");
+  if (bd.classList.contains("hidden")) return;
+  if (e.key === "Escape") { closePerson(); return; }
+  if (e.key === "Tab") {
+    // Keep focus inside the sheet while it is open.
+    const focusables = bd.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+    if (!focusables.length) return;
+    const first = focusables[0], lastEl = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+  }
+});
+
 const infoBackdrop = document.getElementById("info-backdrop");
 const infoBtn = document.getElementById("info-btn");
 function openInfo() {

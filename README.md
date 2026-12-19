@@ -34,7 +34,11 @@ the light/dark backgrounds, and an added hero (family tree with a
 Steps / Sleep / Recovery / Strain toggle, a big weekly stat that
 follows the toggle — family steps total, or the members' average
 sleep / recovery / strain for the week — and a one-line standings
-summary read from `BOARD_DATA`).
+summary read from `BOARD_DATA`). Tapping a person's photo (family
+tree, points list or Versus) opens a full-screen detail sheet with
+their today / points breakdown / this week / last 30 days / steps
+trend / lifetime stats, all computed in the browser from the same
+data.
 The theme defaults to the phone's system setting
 (`prefers-color-scheme`) on a first visit — off-white in light mode,
 near-black in dark mode, same layout and typography either way —
