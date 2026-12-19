@@ -31,8 +31,10 @@ original depends on.
 The board logic in `index.html` is the original board's logic, unchanged
 apart from the data/asset URLs, chart colour literals adjusted for
 the light/dark backgrounds, and an added hero (family tree with a
-Steps / Sleep / Recovery / Strain toggle, the family steps total and
-a one-line standings summary read from `BOARD_DATA`).
+Steps / Sleep / Recovery / Strain toggle, a big weekly stat that
+follows the toggle — family steps total, or the members' average
+sleep / recovery / strain for the week — and a one-line standings
+summary read from `BOARD_DATA`).
 The theme defaults to the phone's system setting
 (`prefers-color-scheme`) on a first visit — off-white in light mode,
 near-black in dark mode, same layout and typography either way —

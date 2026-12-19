@@ -417,7 +417,7 @@ html[data-theme="dark"] .a2hs-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}
     </div>
     <div class="hero-stats" id="hero-stats" hidden>
       <div class="hs-big">
-        <div class="hs-lab">Family steps this week</div>
+        <div class="hs-lab" id="hs-label">Family steps this week</div>
         <div class="hs-val" id="hs-steps">&mdash;</div>
       </div>
     </div>
@@ -1907,16 +1907,66 @@ else window.addEventListener("load", a2hsStart);
     } catch (e2) { /* line stays hidden; board unaffected */ }
     var fmtN = function (n) { return Math.round(n).toLocaleString("en-US"); };
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function countUp(el, target) {
+    var countToken = 0;
+    function countUp(el, target, fmt) {
       if (!el || target == null) return;
-      if (reduced || !window.requestAnimationFrame) { el.textContent = fmtN(target); return; }
+      fmt = fmt || fmtN;
+      var token = ++countToken;
+      if (reduced || !window.requestAnimationFrame) { el.textContent = fmt(target); return; }
       var t0 = performance.now(), dur = 1000;
       var step = function (t) {
+        if (token !== countToken) return; // superseded by a metric switch
         var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-        el.textContent = fmtN(target * e);
+        el.textContent = fmt(target * e);
         if (p < 1) window.requestAnimationFrame(step);
       };
       window.requestAnimationFrame(step);
+    }
+    // Big weekly stat follows the metric toggle. Steps is the family
+    // total (all six, Ella included); sleep/recovery/strain are the
+    // mean of the five members' weekly averages (Ella has no such
+    // data; nulls skipped, never zero). p.weekly here is the
+    // calendar-week aggregate the main script recomputed for the
+    // Weekly tab, so the hero always matches that tab.
+    function memberMean(field) {
+      var sum = 0, n = 0;
+      B.people.forEach(function (p) {
+        if (p.guest || !p.weekly || p.weekly[field] == null) return;
+        sum += p.weekly[field]; n += 1;
+      });
+      return n ? sum / n : null;
+    }
+    var weekSteps = 0, haveWeek = false;
+    B.people.forEach(function (p) {
+      if (p.weekly && p.weekly.steps != null) { weekSteps += p.weekly.steps; haveWeek = true; }
+    });
+    var BIG_STATS = {
+      steps:    { label: "Family steps this week",
+                  value: haveWeek ? weekSteps : null, fmt: fmtN },
+      sleep:    { label: "Average sleep this week",
+                  value: memberMean("avgSleep"),
+                  fmt: function (v) { return String(Math.round(v)); } },
+      recovery: { label: "Average recovery this week",
+                  value: memberMean("avgRecovery"),
+                  fmt: function (v) { return String(Math.round(v)); } },
+      strain:   { label: "Average strain this week",
+                  value: memberMean("avgStrain"),
+                  fmt: function (v) { return v.toFixed(1); } }
+    };
+    var strip = document.getElementById("hero-stats");
+    var hsLabel = document.getElementById("hs-label");
+    var hsValue = document.getElementById("hs-steps");
+    var haveBigStat = Object.keys(BIG_STATS).some(function (k) {
+      return BIG_STATS[k].value != null;
+    });
+    if (strip && haveBigStat) strip.hidden = false;
+    function showBigStat(key) {
+      var s = BIG_STATS[key];
+      if (!s || !strip || !haveBigStat) return;
+      if (hsLabel) hsLabel.textContent = s.label;
+      if (!hsValue) return;
+      if (s.value == null) { countToken += 1; hsValue.textContent = "\u2014"; return; }
+      countUp(hsValue, s.value, s.fmt);
     }
     // Metric toggle: the number under each person in the tree is
     // today's value for the selected metric, formatted as the Daily
@@ -1956,20 +2006,12 @@ else window.addEventListener("load", a2hsStart);
       document.querySelectorAll(".metric-toggle button").forEach(function (btn) {
         btn.setAttribute("aria-pressed", btn.dataset.metric === key ? "true" : "false");
       });
+      showBigStat(key);
     }
     document.querySelectorAll(".metric-toggle button").forEach(function (btn) {
       btn.addEventListener("click", function () { showMetric(btn.dataset.metric); });
     });
     showMetric("steps");
-    var weekSteps = 0, haveWeek = false;
-    B.people.forEach(function (p) {
-      if (p.weekly && p.weekly.steps != null) { weekSteps += p.weekly.steps; haveWeek = true; }
-    });
-    if (!haveWeek) return;
-    var strip = document.getElementById("hero-stats");
-    if (!strip) return;
-    strip.hidden = false;
-    countUp(document.getElementById("hs-steps"), weekSteps);
   } catch (e) { /* hero is decorative; never break the board */ }
 })();
 </script>
