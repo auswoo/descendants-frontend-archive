@@ -1,10 +1,10 @@
 # Descendants of the Great Great Grandma
 
-Real sleep. Real wins.
+ok who's actually winning
 
 A cream-editorial, family-tree front-end for the Descendants leaderboard —
 recovery, sleep, steps and strain for Austin, Jordan, Ethan, Jadon, Jacob
-and Ella (steps guest), ranked live across Daily / Weekly / Monthly /
+and Ella (steps guest), ranked across Daily / Weekly / Monthly /
 Lifetime / Versus, with heart-rate, Body Battery ("Right Now") and
 sleep-schedule charts.
 
