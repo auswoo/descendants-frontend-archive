@@ -47,7 +47,12 @@ daily values, weekly/monthly aggregates, lifetime category weeks
 won, or the Versus head-to-head with the other four dimmed — and
 a short standings summary sentence
 generated from the selected period's overall points (Versus gets a
-head-to-head sentence; Charts gets a short period title), set as
+head-to-head sentence; Charts gets a short period title), drawn
+from template pools per case (leader, tied first, last-place gap
+tiers, all-tied/all-zero, Versus outcomes) and picked
+deterministically by hashing the data date, period and names, so
+the same day always shows the same sentence while different days
+rotate through the variants, set as
 the page's main headline under the eyebrow, with the period named
 in the Updated line. The accent leader highlight appears only in the tree,
 marking the selected metric's leader; points-list photos all have
