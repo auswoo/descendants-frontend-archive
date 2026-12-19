@@ -33,10 +33,16 @@ apart from the data/asset URLs, chart colour literals adjusted for
 the light/dark backgrounds, and an added hero (family tree with a
 Steps / Sleep / Recovery / Strain toggle, tree numbers, leader
 highlight and a big stat that all follow both the metric toggle
-and the Daily / Weekly / Monthly / Lifetime / Versus period tab —
+and the Daily / Weekly / Monthly / Lifetime / Versus period
+control, which sits above the tree (with Yesterday/Today under it
+in Daily) because it changes what the tree shows —
 daily values, weekly/monthly aggregates, lifetime category weeks
 won, or the Versus head-to-head with the other four dimmed — and
-a one-line standings summary read from `BOARD_DATA`). Tapping a person's photo (family
+a short standings summary sentence
+read from `BOARD_DATA`, set as the page's main headline under the
+eyebrow. The accent leader highlight appears only in the tree,
+marking the selected metric's leader; points-list photos all have
+the same neutral border). Tapping a person's photo (family
 tree, points list or Versus) opens a full-screen detail sheet with
 their today / points breakdown / this week / last 30 days / steps
 trend / lifetime stats, all computed in the browser from the same
