@@ -4,9 +4,10 @@ Leaderboard
 
 A plain, editorial family-tree front-end for the Descendants leaderboard —
 steps, sleep, recovery and strain for Austin, Jacob and Ella (siblings;
-Ella is the guest, Apple Health through iPhone, steps/distance only),
+Ella is the guest, Apple Health (iPhone), steps/distance only),
 their cousin Ethan, and their uncles Jadon and Jordan. One period dropdown chip (Today / Yesterday / Week / Month /
-All time, divider, Versus) and three views in a fixed bottom tab bar: Tree (family tree with its Steps / Sleep / Recovery /
+All time, divider, Versus — Versus is omitted in Charts, where it
+falls back to Today) and three views in a fixed bottom tab bar: Tree (family tree with its Steps / Sleep / Recovery /
 Strain switcher, and the big period-aware number), Rankings (points
 at the top, then the full Steps / Sleep / Recovery / Strain boards
 with anyone who has no data in a board collapsed into one line;
@@ -45,8 +46,10 @@ the tree shows —
 daily values, weekly/monthly aggregates, lifetime category weeks
 won, or the Versus head-to-head with the other four dimmed — and
 a short standings summary sentence
-read from `BOARD_DATA`, set as the page's main headline under the
-eyebrow. The accent leader highlight appears only in the tree,
+generated from the selected period's overall points (Versus gets a
+head-to-head sentence; Charts gets a short period title), set as
+the page's main headline under the eyebrow, with the period named
+in the Updated line. The accent leader highlight appears only in the tree,
 marking the selected metric's leader; points-list photos all have
 the same neutral border). Tapping a person's photo (family
 tree, points list or Versus) opens a full-screen detail sheet with

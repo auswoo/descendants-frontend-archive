@@ -275,7 +275,9 @@ h1{font-family:var(--sans);font-weight:700;font-size:28px;letter-spacing:-.03em;
 .period-menu button:hover,.period-menu button:focus-visible{background:var(--track);outline:none}
 .period-menu button.active{font-weight:700}
 .period-menu button.active::after{content:"\2713";color:var(--accent);font-weight:700}
+.period-menu button[hidden]{display:none}
 .period-menu-divider{height:1px;background:var(--line);margin:5px 4px}
+.period-menu-divider[hidden]{display:none}
 .bottom-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;
   background:var(--scrim);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -558,11 +560,11 @@ html[data-theme="dark"] .a2hs-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}
 <p><b>Strain (Est.)</b> = min(21, HR load + min(5, steps &divide; 2000)). HR load = min(15, &Sigma; max(0, HR &minus; resting) &times; min &divide; 3000).</p>
 <p><b>Jadon (Whoop):</b> recovery = 62.5% sleep + 37.5% HRV &mdash; Whoop has no Body Battery, so that term is left out and the other two are rescaled. Strain is recomputed from his cycle&rsquo;s average heart rate, not Whoop&rsquo;s own strain score.</p>
 <p><b>Jacob (Whoop):</b> same formulas as Jadon &mdash; recovery = 62.5% sleep + 37.5% HRV, no Body Battery term. Strain is recomputed from his cycle&rsquo;s average heart rate, not Whoop&rsquo;s own strain score. Data from Dec 11, 2026 onward.</p>
-<p><b>Ella (Apple Health through iPhone, guest):</b> steps + distance only, ranked on the Today/Yesterday/Week/Month steps boards. She is a true guest &mdash; no overall or Lifetime points, and her steps placement does not take points from anyone else.</p>
+<p><b>Ella &mdash; Apple Health (iPhone), guest:</b> steps + distance only, ranked on the Today/Yesterday/Week/Month steps boards. She is a true guest &mdash; no overall or Lifetime points, and her steps placement does not take points from anyone else.</p>
 <p><b>Rankings:</b> higher wins, #1 is green. <b>Overall:</b> 3/2/1 pts per board, ties share, max 12 &mdash; except Lifetime, where the strip shows total points. <b>Streaks:</b> consecutive solo wins only; a tie week breaks it.</p>
 <p>~ = partial day. &mdash; = nothing recorded, not zero. Averages use recorded days only. (Est.) = modeled, not a Garmin or Whoop score.</p>
 <p id="info-daily-weekly"><b>Tabs:</b> Daily = today (partial) or yesterday (last full day). Weekly = this week (Mon&ndash;Sun). Monthly = last 30 days. Lifetime = Monday&ndash;Sunday week wins since Oct 26, 2026. Versus = pick two people and compare them.</p>
-<p id="info-data"><b>Data:</b> Garmin Personal API + Whoop + Ella&rsquo;s Apple Health through iPhone steps. Refreshes every 30 minutes.</p>
+<p id="info-data"><b>Data:</b> Garmin Personal API + Whoop + Ella&rsquo;s Apple Health (iPhone) steps. Refreshes every 30 minutes.</p>
   </div>
   </div>
 
@@ -1470,10 +1472,10 @@ function renderMonthly() {
     + '<div class="summary-row"><span class="summary-label">Overall</span><span class="summary-leader">' + overallLeaders.join(" & ") + " " + topPts + "/12</span></div>";
 }
 
-document.getElementById("info-daily-weekly").innerHTML = "<b>Periods:</b> Today (partial) or Yesterday (last full day). Week = this week (Mon&ndash;Sun). Month = last 30 days. All time = Monday&ndash;Sunday week wins since Oct 26, 2026. Versus = pick two people and compare them (selectors in Rankings). <b>Views:</b> Tree = family tree and big stat. Rankings = points, then the full boards. Charts = heart rate, Body Battery, Right Now, sleep schedule and trends.";
+document.getElementById("info-daily-weekly").innerHTML = "<b>Periods:</b> Today (partial) or Yesterday (last full day). Week = this week (Mon&ndash;Sun). Month = last 30 days. All time = Monday&ndash;Sunday week wins since Oct 26, 2026. Versus = pick two people and compare them (Tree/Rankings only; selectors in Rankings). <b>Views:</b> Tree = family tree and big stat. Rankings = points, then the full boards. Charts = heart rate, Body Battery, Right Now, sleep schedule and trends.";
 if (META.live) {
   document.getElementById("sub-line").textContent = DAYS[LAST] + ", " + META.endDate.slice(0, 4);
-  document.getElementById("info-data").innerHTML = "<b>Data:</b> Garmin Personal API + Whoop + Ella&rsquo;s Apple Health through iPhone steps. Refreshes every 30 minutes.";
+  document.getElementById("info-data").innerHTML = "<b>Data:</b> Garmin Personal API + Whoop + Ella&rsquo;s Apple Health (iPhone) steps. Refreshes every 30 minutes.";
 }
 const peopleStrip = document.createElement("div");
 peopleStrip.className = "people-strip";
@@ -1572,7 +1574,7 @@ function renderPeopleStrip(view, dayIdx) {
   // True guest (Ella) gets a row in the top strip too, so she has a
   // profile-pic slot like everyone else, but no rank, bar, or points.
   + (isVersus ? "" : PEOPLE.filter((p) => p.guest).map((p) =>
-    '<div class="race-row"><span class="race-rank">—</span>' + personButtonHtml(p.name) + '<div class="race-track"></div><span class="race-pts">guest &middot; not scored</span></div>'
+    '<div class="race-row"><span class="race-rank">—</span>' + personButtonHtml(p.name) + '<div class="race-track"></div><span class="race-pts">not scored</span></div>'
   ).join(""));
   peopleStrip.appendChild(race);
 }
@@ -1654,7 +1656,7 @@ function renderAvatars() {
     const battPct = (battery === null || battery === undefined) ? 0 : Math.max(0, Math.min(100, battery));
     label.innerHTML = '<span class="name"><span class="dot" style="background:' + color + '"></span>' + p.name + '</span>'
       + (p.guest
-        ? '<span class="batt">Apple Health through iPhone</span>'
+        ? '<span class="batt">Apple Health (iPhone)</span>'
         : '<span class="batt">' + show(battery) + '%</span>'
           + '<span class="battbar"><span class="battfill" style="width:' + battPct + '%;background:' + color + '"></span></span>');
     labelRow.appendChild(label);
@@ -1767,11 +1769,17 @@ function syncPeriodPicker() {
   const ui = periodUiKey();
   const label = document.getElementById("period-chip-label");
   if (label) label.textContent = PERIOD_LABELS[ui] || "Today";
+  // Versus only applies to Tree/Rankings; Charts omits it (and its
+  // divider) from the period menu entirely.
+  const hideVersus = activeView === "charts";
   document.querySelectorAll(".period-menu button").forEach((btn) => {
     const on = btn.dataset.period === ui;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-checked", on ? "true" : "false");
+    if (btn.dataset.period === "versus") btn.hidden = hideVersus;
   });
+  const divider = document.querySelector(".period-menu-divider");
+  if (divider) divider.hidden = hideVersus;
 }
 function syncChartPanels() {
   const showDaily = activePeriodKey === "daily" || activePeriodKey === "versus";
@@ -1790,6 +1798,8 @@ function renderChartsForPeriod() {
 }
 function setPeriod(ui, push) {
   if (!PERIOD_UI_TO_KEY[ui]) ui = "today";
+  // Versus has no Charts meaning; fall back to Today there.
+  if (activeView === "charts" && ui === "versus") ui = "today";
   if (ui === "today") currentDay = LAST;
   if (ui === "yesterday") currentDay = PREV;
   activePeriodKey = PERIOD_UI_TO_KEY[ui];
@@ -1823,6 +1833,10 @@ function setView(view, push) {
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-selected", on ? "true" : "false");
   });
+  // Entering Charts from Versus falls back to Today (and stays Today
+  // when switching back — Versus is not remembered).
+  if (view === "charts" && activePeriodKey === "versus") setPeriod("today", push);
+  syncPeriodPicker();
   if (view === "charts") requestAnimationFrame(renderChartsForPeriod);
   writeHash(push);
 }
@@ -1841,6 +1855,8 @@ function stateFromHash() {
     else if (PERIOD_UI_TO_KEY[part]) ui = part;
     else if (oldMap[part]) ui = oldMap[part];
   });
+  // #charts/versus falls back to #charts/today.
+  if (view === "charts" && ui === "versus") ui = "today";
   return { view, ui };
 }
 (function periodPicker() {
@@ -1848,6 +1864,9 @@ function stateFromHash() {
   const menu = document.getElementById("period-menu");
   if (!chip || !menu) return;
   const items = Array.from(menu.querySelectorAll("button"));
+  // Versus is hidden in Charts, so keyboard navigation only cycles
+  // through the items currently shown.
+  const visibleItems = () => items.filter((btn) => !btn.hidden);
   function closeMenu(refocus) {
     menu.hidden = true;
     chip.setAttribute("aria-expanded", "false");
@@ -1857,7 +1876,8 @@ function stateFromHash() {
     menu.hidden = false;
     chip.setAttribute("aria-expanded", "true");
     if (focusItem) {
-      const target = menu.querySelector("button.active") || items[0];
+      const visible = visibleItems();
+      const target = visible.find((btn) => btn.classList.contains("active")) || visible[0];
       if (target) target.focus();
     }
   }
@@ -1877,12 +1897,13 @@ function stateFromHash() {
     });
   });
   menu.addEventListener("keydown", (e) => {
-    const i = items.indexOf(document.activeElement);
+    const visible = visibleItems();
+    const i = visible.indexOf(document.activeElement);
     if (e.key === "Escape") { e.preventDefault(); closeMenu(true); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
-    else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
-    else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); visible[(i + 1) % visible.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); visible[(i - 1 + visible.length) % visible.length].focus(); }
+    else if (e.key === "Home") { e.preventDefault(); visible[0].focus(); }
+    else if (e.key === "End") { e.preventDefault(); visible[visible.length - 1].focus(); }
     else if (e.key === "Tab") { closeMenu(false); }
   });
   document.addEventListener("click", (e) => {
@@ -2056,10 +2077,7 @@ function renderPersonDetail(p) {
   // Header context: today's points rank for members; guest line for Ella.
   let context;
   if (p.guest) {
-    const stepRank = p.steps[LAST] == null ? null
-      : 1 + PEOPLE.filter((q) => q.steps[LAST] != null && q.steps[LAST] > p.steps[LAST]).length;
-    context = (stepRank ? ordinal(stepRank) + " in steps today &middot; " : "")
-      + "Guest &middot; Apple Health through iPhone &middot; steps and distance only";
+    context = "Apple Health (iPhone)";
   } else {
     const scored = overallScores("daily", LAST);
     const mine = scored.find((e) => e.person.name === p.name);
@@ -2311,58 +2329,11 @@ else window.addEventListener("load", a2hsStart);
     if (!B || !Array.isArray(B.people) || !B.people.length) return;
     var last = (B.days ? B.days.length : 0) - 1;
     if (last < 0) return;
-    // Header: update time in small text, plus one dynamic line from
-    // today's overall points. Reuses the board's own overallScores()
-    // (members only, Ella excluded) so the line always matches the
-    // Daily points strip below, whatever tab the page loaded on.
-    if (B.meta && B.meta.updatedTimePT) {
-      var upd = document.getElementById("hero-updated");
-      if (upd) { upd.textContent = "Updated " + B.meta.updatedTimePT; upd.hidden = false; }
-    }
-    try {
-      var scored = overallScores("daily", last);
-      if (scored && scored.length > 1) {
-        var names = function (list) {
-          var n = list.map(function (e) { return e.person.name; });
-          if (n.length === 1) return n[0];
-          return n.slice(0, -1).join(", ") + " and " + n[n.length - 1];
-        };
-        var pts = function (n) { return n === 1 ? "1 point" : n + " points"; };
-        var top = scored[0].points, bottom = scored[scored.length - 1].points;
-        var leaders = scored.filter(function (e) { return e.points === top; });
-        var lasters = scored.filter(function (e) { return e.points === bottom; });
-        var line;
-        var gap = top - bottom;
-        if (top === bottom) {
-          line = top === 0
-            ? "Nobody has a point. Impressive, in its own way."
-            : "Everyone is tied on " + pts(top) + ". Nobody is winning, technically.";
-        } else {
-          var first = leaders.length > 1
-            ? names(leaders) + " are tied for first with " + pts(top) + "."
-            : names(leaders) + " leads with " + pts(top) + ".";
-          var lastPart;
-          if (bottom === 0) {
-            lastPart = names(lasters) + (lasters.length > 1 ? " have" : " has")
-              + " none, which is one way to do it.";
-          } else if (gap >= 6) {
-            lastPart = names(lasters) + (lasters.length > 1 ? " have " : " has ")
-              + pts(bottom) + ", which is technically participating.";
-          } else if (gap >= 3) {
-            lastPart = names(lasters) + (lasters.length > 1
-              ? " are tied for last with " : " is last with ")
-              + pts(bottom) + ", in case anyone was wondering.";
-          } else {
-            lastPart = names(lasters) + (lasters.length > 1
-              ? " are tied for last with " : " is last with ")
-              + pts(bottom) + ", " + pts(gap) + " behind first, so no need to panic yet.";
-          }
-          line = first + " " + lastPart;
-        }
-        var dyn = document.getElementById("hero-dynamic");
-        if (dyn && line) { dyn.textContent = line; dyn.hidden = false; }
-      }
-    } catch (e2) { /* fallback headline stays; board unaffected */ }
+    // Header headline + Updated line are period/view-aware; they are
+    // rendered by renderHeadline() below (called from renderHero and
+    // on view switches) so they always match the selected period
+    // and view. If data fails, the fallback "Leaderboard" headline
+    // in the markup stays.
     var fmtN = function (n) { return Math.round(n).toLocaleString("en-US"); };
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var countToken = 0;
@@ -2581,7 +2552,145 @@ else window.addEventListener("load", a2hsStart);
       return { label: label, value: meanOf(memberValues) };
     }
 
+    // Headline always matches the selected period and view.
+    // Tree/Rankings: a dry summary sentence generated from that
+    // period's overall points via the board's own overallScores()
+    // (members only, Ella excluded), so it cannot disagree with the
+    // points strip. Versus: head-to-head sentence from versusScore()
+    // categories + window. Charts: a short period title. The
+    // Updated line carries the period label too.
+    var PERIOD_UI_LABEL = {
+      today: "Today", yesterday: "Yesterday", week: "Week",
+      month: "Month", "all-time": "All time", versus: "Versus"
+    };
+    var CHARTS_TITLES = {
+      today: "Today, in charts.",
+      yesterday: "Yesterday, in charts.",
+      week: "The week in charts.",
+      month: "The month in charts.",
+      "all-time": "All time, in charts."
+    };
+    function activePeriodUi() {
+      var btn = document.querySelector(".period-menu button.active");
+      return btn ? btn.dataset.period : "today";
+    }
+    function activeViewUi() {
+      var btn = document.querySelector(".view-switcher button.active");
+      return btn ? btn.dataset.view : "tree";
+    }
+    function joinEntryNames(list) {
+      var n = list.map(function (e) { return e.person.name; });
+      if (n.length === 1) return n[0];
+      return n.slice(0, -1).join(", ") + " and " + n[n.length - 1];
+    }
+    function ptsWord(n) { return n === 1 ? "1 point" : n + " points"; }
+    function periodSentence(ui) {
+      var scored;
+      if (ui === "today") scored = overallScores("daily", last);
+      else if (ui === "yesterday") scored = overallScores("daily", last - 1);
+      else if (ui === "week") scored = overallScores("weekly", null);
+      else if (ui === "month") scored = overallScores("monthly", null);
+      else if (ui === "all-time") scored = overallScores("season", null);
+      else return null;
+      if (!scored || scored.length < 2) return null;
+      var top = scored[0].points, bottom = scored[scored.length - 1].points;
+      var leaders = scored.filter(function (e) { return e.points === top; });
+      var lasters = scored.filter(function (e) { return e.points === bottom; });
+      var gap = top - bottom;
+      var past = ui === "yesterday";
+      // Period phrase for the leader sentence. Today keeps its
+      // original wording ("Austin leads with 11 points. ...").
+      var leadPhrase = {
+        today: "leads with", yesterday: "led yesterday with",
+        week: "leads the week with", month: "leads the month with",
+        "all-time": "leads all time with"
+      }[ui];
+      var tiePhrase = {
+        today: "are tied for first with",
+        yesterday: "tied for first yesterday with",
+        week: "are tied for first this week with",
+        month: "are tied for first this month with",
+        "all-time": "are tied for first all time with"
+      }[ui];
+      if (top === bottom) {
+        if (top === 0) {
+          return past
+            ? "Nobody scored yesterday. Impressive, in its own way."
+            : "Nobody has a point" + (ui === "week" ? " this week" : ui === "month" ? " this month" : ui === "all-time" ? " all time" : "")
+              + ". Impressive, in its own way.";
+        }
+        return "Everyone " + (past ? "tied" : "is tied") + " on " + ptsWord(top)
+          + (ui === "yesterday" ? " yesterday" : ui === "week" ? " this week" : ui === "month" ? " this month" : ui === "all-time" ? " all time" : "")
+          + ". Nobody is winning, technically.";
+      }
+      var first = leaders.length > 1
+        ? joinEntryNames(leaders) + " " + tiePhrase + " " + ptsWord(top) + "."
+        : joinEntryNames(leaders) + " " + leadPhrase + " " + ptsWord(top) + ".";
+      var many = lasters.length > 1;
+      var lastPart;
+      if (bottom === 0) {
+        lastPart = joinEntryNames(lasters)
+          + (past ? (many ? " had" : " had") : (many ? " have" : " has"))
+          + " none, which " + (past ? "was" : "is") + " one way to do it.";
+      } else if (ui === "all-time" ? bottom < top * 0.25 : gap >= 6) {
+        lastPart = joinEntryNames(lasters)
+          + (many ? (past ? " tied for last with " : " are tied for last with ")
+                  : (past ? " was last with " : " is last with "))
+          + bottom + ". Technically participating.";
+      } else if (ui === "all-time" ? gap > Math.max(2, top * 0.05) : gap >= 3) {
+        lastPart = joinEntryNames(lasters)
+          + (many ? (past ? " tied for last with " : " are tied for last with ")
+                  : (past ? " was last with " : " is last with "))
+          + bottom + ". In case anyone wondered.";
+      } else {
+        lastPart = joinEntryNames(lasters)
+          + (many ? (past ? " tied for last with " : " are tied for last with ")
+                  : (past ? " was last with " : " is last with "))
+          + bottom + ", " + gap + " behind first. No panic yet.";
+      }
+      return first + " " + lastPart;
+    }
+    function versusSentence() {
+      var vs = versusState();
+      if (!vs) return null;
+      var days = versusDays();
+      var a = vs.cats1, b = vs.cats2;
+      var score = Math.max(a, b) + "\u2013" + Math.min(a, b);
+      if (a === b) {
+        return vs.p1.name + " and " + vs.p2.name + " are tied " + score
+          + " over the last " + days + " days. Someone has to blink.";
+      }
+      var leader = a > b ? vs.p1 : vs.p2;
+      var trailer = a > b ? vs.p2 : vs.p1;
+      var diff = Math.abs(a - b);
+      var tail;
+      if (Math.min(a, b) === 0 && diff >= 2) tail = "A clean sweep, so far.";
+      else if (diff >= 2) tail = "Comfortably, too.";
+      else tail = trailer.name + " will be hearing about it.";
+      return leader.name + " leads " + trailer.name + " " + score
+        + " over the last " + days + " days. " + tail;
+    }
+    function renderHeadline() {
+      try {
+        var ui = activePeriodUi();
+        var view = activeViewUi();
+        var line = null;
+        if (view === "charts") line = CHARTS_TITLES[ui] || CHARTS_TITLES.today;
+        else if (ui === "versus") line = versusSentence();
+        else line = periodSentence(ui);
+        var dyn = document.getElementById("hero-dynamic");
+        if (dyn && line) dyn.textContent = line;
+        var upd = document.getElementById("hero-updated");
+        if (upd && B.meta && B.meta.updatedTimePT) {
+          upd.textContent = "Updated " + B.meta.updatedTimePT
+            + " \u00b7 " + (PERIOD_UI_LABEL[ui] || "Today");
+          upd.hidden = false;
+        }
+      } catch (e) { /* fallback headline stays; board unaffected */ }
+    }
+
     function renderHero() {
+      renderHeadline();
       var period = activePeriod();
       var metric = currentMetric;
       var vs = period === "versus" ? versusState() : null;
@@ -2637,6 +2746,11 @@ else window.addEventListener("load", a2hsStart);
     // these run the tab/day/Versus state has already changed.
     document.querySelectorAll(".period-menu button").forEach(function (btn) {
       btn.addEventListener("click", renderHero);
+    });
+    // View switches change the headline (Charts title vs sentence);
+    // main-script handler runs first and updates the active tab.
+    document.querySelectorAll(".view-switcher button").forEach(function (btn) {
+      btn.addEventListener("click", renderHeadline);
     });
     ["vs-p1", "vs-p2"].forEach(function (id) {
       var select = document.getElementById(id);
