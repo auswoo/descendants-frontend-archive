@@ -3,7 +3,7 @@
 Leaderboard
 
 A plain, editorial family-tree front-end for the Descendants leaderboard —
-recovery, sleep, steps and strain for Austin, Jacob and Ella (siblings;
+steps, sleep, recovery and strain for Austin, Jacob and Ella (siblings;
 Ella is the steps guest), their cousin Ethan, and their uncles Jadon and
 Jordan, ranked across Daily / Weekly / Monthly /
 Lifetime / Versus, with heart-rate, Body Battery ("Right Now") and

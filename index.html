@@ -413,7 +413,7 @@ html[data-theme="dark"] .a2hs-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}
       <svg class="tree-svg" viewBox="0 0 720 346" preserveAspectRatio="none" aria-hidden="true"><path class="branch" d="M360,32 L360,44"/><path class="branch" d="M238,44 L482,44"/><path class="branch" d="M238,44 L238,62"/><path class="branch" d="M482,44 L482,62"/><path class="branch" d="M360,44 L360,188"/><path class="branch" d="M130,188 L605,188"/><path class="branch" d="M130,188 L130,204"/><path class="branch" d="M274,188 L274,204"/><path class="branch" d="M418,188 L418,204"/><path class="branch" d="M605,188 L605,204"/></svg>
       <span class="gg-label">Great Great Grandma</span>
       <div class="tree-person uncle" style="left:33%;top:62px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jadon-photo.jpg" alt="Jadon" loading="eager"><span class="tree-name">Jadon</span><span class="tree-value" data-hero-person="Jadon"></span></div><div class="tree-person uncle" style="left:67%;top:62px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jordan.jpg" alt="Jordan" loading="eager"><span class="tree-name">Jordan</span><span class="tree-value" data-hero-person="Jordan"></span></div>
-      <div class="tree-person " style="left:18%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/austin.jpg" alt="Austin" loading="eager"><span class="tree-name">Austin</span><span class="tree-value" data-hero-person="Austin"></span></div><div class="tree-person " style="left:38%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jacob-photo.jpg" alt="Jacob" loading="eager"><span class="tree-name">Jacob</span><span class="tree-value" data-hero-person="Jacob"></span></div><div class="tree-person " style="left:58%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/ella-photo.jpg" alt="Ella" loading="eager"><span class="tree-name">Ella</span><span class="tree-value" data-hero-person="Ella"></span><span class="tree-guest">Guest &middot; not scored</span></div><div class="tree-person " style="left:84%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/ethan.jpg" alt="Ethan" loading="eager"><span class="tree-name">Ethan</span><span class="tree-value" data-hero-person="Ethan"></span></div>
+      <div class="tree-person " style="left:18%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/austin.jpg" alt="Austin" loading="eager"><span class="tree-name">Austin</span><span class="tree-value" data-hero-person="Austin"></span></div><div class="tree-person " style="left:38%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jacob-photo.jpg" alt="Jacob" loading="eager"><span class="tree-name">Jacob</span><span class="tree-value" data-hero-person="Jacob"></span></div><div class="tree-person " style="left:58%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/ella-photo.jpg" alt="Ella" loading="eager"><span class="tree-name">Ella</span><span class="tree-value" data-hero-person="Ella"></span><span class="tree-guest">Guest</span></div><div class="tree-person " style="left:84%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/ethan.jpg" alt="Ethan" loading="eager"><span class="tree-name">Ethan</span><span class="tree-value" data-hero-person="Ethan"></span></div>
     </div>
     <div class="hero-stats" id="hero-stats" hidden>
       <div class="hs-big">
@@ -993,13 +993,12 @@ function renderDaily(dayIdx) {
     return desc ? bv - av : av - bv;
   });
 
-  renderBoard(box, "Recovery (Est.)", byVal("recovery", true).map((p) => ({
+  renderBoard(box, "Steps", byVal("steps", true, PEOPLE).map((p) => ({
     person: p,
-    valHtml: ringHtml(p.recovery[dayIdx], 100, recoveryColor, show(p.recovery[dayIdx])),
-    delta: deltaHtml(p.recovery[dayIdx], p.recovery[dayIdx - 1], deltaLabel, fmtDiff),
-    panelHtml: recoveryPanel(p, dayIdx),
-    subline: roundHrvText(isToday ? p.hrvVsOwnToday : p.hrvVsOwnYesterday)
-  })), { topN: 3 });
+    valHtml: '<span class="val">' + (p.steps[dayIdx] == null ? "—" : fmt(p.steps[dayIdx])) + "</span>",
+    delta: deltaHtml(p.steps[dayIdx], p.steps[dayIdx - 1], deltaLabel, fmt),
+    panelHtml: stepsPanel(p, dayIdx)
+  })));
 
   renderBoard(box, "Sleep", byVal("sleep", true).map((p) => ({
     person: p,
@@ -1008,12 +1007,13 @@ function renderDaily(dayIdx) {
     panelHtml: sleepPanel(p, dayIdx)
   })));
 
-  renderBoard(box, "Steps", byVal("steps", true, PEOPLE).map((p) => ({
+  renderBoard(box, "Recovery (Est.)", byVal("recovery", true).map((p) => ({
     person: p,
-    valHtml: '<span class="val">' + (p.steps[dayIdx] == null ? "—" : fmt(p.steps[dayIdx])) + "</span>",
-    delta: deltaHtml(p.steps[dayIdx], p.steps[dayIdx - 1], deltaLabel, fmt),
-    panelHtml: stepsPanel(p, dayIdx)
-  })));
+    valHtml: ringHtml(p.recovery[dayIdx], 100, recoveryColor, show(p.recovery[dayIdx])),
+    delta: deltaHtml(p.recovery[dayIdx], p.recovery[dayIdx - 1], deltaLabel, fmtDiff),
+    panelHtml: recoveryPanel(p, dayIdx),
+    subline: roundHrvText(isToday ? p.hrvVsOwnToday : p.hrvVsOwnYesterday)
+  })), { topN: 3 });
 
   const strainKey = isToday ? "strainToday" : "strainYesterday";
   renderBoard(box, isToday ? "Strain (Est., in progress)" : "Strain (Est.)",
@@ -1077,9 +1077,9 @@ function renderSeason() {
   box.innerHTML = "";
   const weeks = SEASON ? SEASON.weeks : [];
   const CATS = [
-    { key: "recovery", label: "Recovery" },
-    { key: "sleep", label: "Sleep" },
     { key: "steps", label: "Steps" },
+    { key: "sleep", label: "Sleep" },
+    { key: "recovery", label: "Recovery" },
     { key: "strain", label: "Strain" },
     { key: "overall", label: "Overall" },
   ];
@@ -1196,9 +1196,9 @@ function renderSeason() {
 
 let vsDays = 30;
 const VS_METRICS = [
-  { key: "recovery", agg: "avgRecovery", label: "Recovery", fmt: (v) => String(v), max: 100 },
-  { key: "sleep", agg: "avgSleep", label: "Sleep", fmt: (v) => v.toFixed(1), max: 100 },
   { key: "steps", agg: "steps", label: "Steps", fmt: (v) => fmt(v), max: null },
+  { key: "sleep", agg: "avgSleep", label: "Sleep", fmt: (v) => v.toFixed(1), max: 100 },
+  { key: "recovery", agg: "avgRecovery", label: "Recovery", fmt: (v) => String(v), max: 100 },
   { key: "strain", agg: "avgStrain", label: "Strain", fmt: (v) => v.toFixed(1), max: 21 },
 ];
 function versusScore() {
@@ -1288,11 +1288,11 @@ function renderWeekly() {
     return desc ? bv - av : av - bv;
   });
 
-  renderBoard(box, "Avg recovery (Est.)", byWeekly("avgRecovery", true).map((p) => ({
+  renderBoard(box, "Steps", byWeekly("steps", true, PEOPLE).map((p) => ({
     person: p,
-    valHtml: ringHtml(p.weekly.avgRecovery, 100, recoveryColor, p.weekly.avgRecovery),
-    panelHtml: weeklyRecoveryPanel(p)
-  })), { topN: 3 });
+    valHtml: '<span class="val">' + (p.weekly.steps == null ? "—" : fmt(p.weekly.steps)) + "</span>",
+    panelHtml: weeklyStepsPanel(p)
+  })));
 
   renderBoard(box, "Avg sleep", byWeekly("avgSleep", true).map((p) => ({
     person: p,
@@ -1300,11 +1300,11 @@ function renderWeekly() {
     panelHtml: weeklySleepPanel(p)
   })));
 
-  renderBoard(box, "Steps", byWeekly("steps", true, PEOPLE).map((p) => ({
+  renderBoard(box, "Avg recovery (Est.)", byWeekly("avgRecovery", true).map((p) => ({
     person: p,
-    valHtml: '<span class="val">' + (p.weekly.steps == null ? "—" : fmt(p.weekly.steps)) + "</span>",
-    panelHtml: weeklyStepsPanel(p)
-  })));
+    valHtml: ringHtml(p.weekly.avgRecovery, 100, recoveryColor, p.weekly.avgRecovery),
+    panelHtml: weeklyRecoveryPanel(p)
+  })), { topN: 3 });
 
   renderBoard(box, "Avg strain (Est.)", [...MEMBERS].sort((a, b) => (b.weekly.avgStrain || 0) - (a.weekly.avgStrain || 0)).map((p) => ({
     person: p,
@@ -1344,11 +1344,11 @@ function renderMonthly() {
     return desc ? bv - av : av - bv;
   });
 
-  renderBoard(box, "Avg recovery (Est.)", byMonthly("avgRecovery", true).map((p) => ({
+  renderBoard(box, "Steps", byMonthly("steps", true, PEOPLE).map((p) => ({
     person: p,
-    valHtml: ringHtml(p.monthly.avgRecovery, 100, recoveryColor, p.monthly.avgRecovery),
-    panelHtml: monthlyRecoveryPanel(p)
-  })), { topN: 3 });
+    valHtml: '<span class="val">' + (p.steps.some((s) => s != null) ? fmt(p.monthly.steps) : "—") + "</span>",
+    panelHtml: monthlyStepsPanel(p)
+  })));
 
   renderBoard(box, "Avg sleep", byMonthly("avgSleep", true).map((p) => ({
     person: p,
@@ -1356,11 +1356,11 @@ function renderMonthly() {
     panelHtml: monthlySleepPanel(p)
   })));
 
-  renderBoard(box, "Steps", byMonthly("steps", true, PEOPLE).map((p) => ({
+  renderBoard(box, "Avg recovery (Est.)", byMonthly("avgRecovery", true).map((p) => ({
     person: p,
-    valHtml: '<span class="val">' + (p.steps.some((s) => s != null) ? fmt(p.monthly.steps) : "—") + "</span>",
-    panelHtml: monthlyStepsPanel(p)
-  })));
+    valHtml: ringHtml(p.monthly.avgRecovery, 100, recoveryColor, p.monthly.avgRecovery),
+    panelHtml: monthlyRecoveryPanel(p)
+  })), { topN: 3 });
 
   renderBoard(box, "Avg strain (Est.)", [...MEMBERS].sort((a, b) => (b.monthly.avgStrain || 0) - (a.monthly.avgStrain || 0)).map((p) => ({
     person: p,
@@ -1973,9 +1973,10 @@ else window.addEventListener("load", a2hsStart);
     // boards format it. Strain today is p.strainToday (the board's
     // in-progress figure, shown with a ~), not p.strain[last].
     // Missing is "\u2014", never zero. The leader(s) for the metric
-    // are highlighted among the five members only: guests are not
-    // scored, so Ella is never highlighted even when her steps are
-    // the highest number in the tree.
+    // are highlighted among all six people in the tree, Ella the
+    // guest included: in the tree she is scored for the highlight
+    // (her steps can lead), even though she earns no overall points
+    // in the points strip below.
     var METRICS = {
       steps:    { get: function (p) { return p.steps ? p.steps[last] : null; },
                   fmt: function (v) { return fmtN(v); } },
@@ -1991,7 +1992,6 @@ else window.addEventListener("load", a2hsStart);
       if (!m) return;
       var best = null;
       B.people.forEach(function (p) {
-        if (p.guest) return;
         var v = m.get(p);
         if (v != null && (best === null || v > best)) best = v;
       });
@@ -2001,7 +2001,7 @@ else window.addEventListener("load", a2hsStart);
         var v = m.get(p);
         slot.textContent = v == null ? "\u2014" : m.fmt(v);
         var person = slot.closest(".tree-person");
-        if (person) person.classList.toggle("leader", !p.guest && v != null && v === best);
+        if (person) person.classList.toggle("leader", v != null && v === best);
       });
       document.querySelectorAll(".metric-toggle button").forEach(function (btn) {
         btn.setAttribute("aria-pressed", btn.dataset.metric === key ? "true" : "false");
