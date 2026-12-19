@@ -4,10 +4,16 @@ Leaderboard
 
 A plain, editorial family-tree front-end for the Descendants leaderboard —
 steps, sleep, recovery and strain for Austin, Jacob and Ella (siblings;
-Ella is the steps guest), their cousin Ethan, and their uncles Jadon and
-Jordan, ranked across Daily / Weekly / Monthly /
-Lifetime / Versus, with heart-rate, Body Battery ("Right Now") and
-sleep-schedule charts.
+Ella is the guest, Apple Health through iPhone, steps/distance only),
+their cousin Ethan, and their uncles Jadon and Jordan. One period dropdown chip (Today / Yesterday / Week / Month /
+All time, divider, Versus) and three views in a fixed bottom tab bar: Tree (family tree with its Steps / Sleep / Recovery /
+Strain switcher, and the big period-aware number), Rankings (points
+at the top, then the full Steps / Sleep / Recovery / Strain boards
+with anyone who has no data in a board collapsed into one line;
+All-time tally; Versus selectors and comparison boards) and Charts
+(heart rate, Body Battery, "Right Now", sleep schedule, and period
+trends). The headline and period chip stay at the top of every view; the
+Tree / Rankings / Charts tab bar is fixed at the bottom.
 
 ## Architecture: front-end only, read-only data
 
@@ -33,9 +39,9 @@ apart from the data/asset URLs, chart colour literals adjusted for
 the light/dark backgrounds, and an added hero (family tree with a
 Steps / Sleep / Recovery / Strain toggle, tree numbers, leader
 highlight and a big stat that all follow both the metric toggle
-and the Daily / Weekly / Monthly / Lifetime / Versus period
-control, which sits above the tree (with Yesterday/Today under it
-in Daily) because it changes what the tree shows —
+and the Today / Yesterday / Week / Month / All time / Versus period
+row, which stays visible in every view because it changes what
+the tree shows —
 daily values, weekly/monthly aggregates, lifetime category weeks
 won, or the Versus head-to-head with the other four dimmed — and
 a short standings summary sentence
