@@ -7,15 +7,30 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Descendants">
-<meta name="theme-color" content="#f7f1e3">
-<meta name="description" content="ok who's actually winning — the Descendants of the Great Great Grandma leaderboard. Sleep, recovery, steps and strain, updated every 30 minutes.">
+<meta name="theme-color" id="theme-color" content="#fbfbfa">
+<script>
+/* Theme, applied before first paint so there is no flash: a saved
+   Dark/Light choice wins; on a first visit the system setting decides. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("descendants-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+  var m = document.getElementById("theme-color");
+  if (m) m.setAttribute("content", t === "dark" ? "#111214" : "#fbfbfa");
+})();
+</script>
+<meta name="description" content="Descendants of the Great Great Grandma leaderboard.">
 <title>Descendants of the Great Great Grandma</title>
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #000; color: #e8e8e8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -151,241 +166,264 @@
   }
 </style>
 <style>
-/* ============================================================
-   Design B — "Cream family tree"
-   Cream editorial theme layered over the original board.
-   Original layout/logic untouched; this block only restyles.
-   ============================================================ */
+/* Plain editorial theme. One typeface (Inter), off-white, black ink,
+   cobalt accent used sparingly. Layout/logic from original board. */
 :root{
-  --cream:#f7f1e3; --cream-2:#fffaf0; --ink:#1d2b1f; --muted:#6f6a58;
-  --green:#2e5e3a; --green-deep:#234a2d; --red:#b3402a; --gold:#c9930a;
-  --line:#e6dabf; --card:rgba(255,250,240,.86);
-  --shadow:0 18px 40px rgba(74,58,25,.10),0 2px 8px rgba(74,58,25,.06);
-  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  color-scheme:light;
+  --bg:#fbfbfa; --ink:#151515; --muted:#6b6b66; --faint:#9a9a94;
+  --line:#e3e3de; --line-dark:#c9c9c2; --accent:#2438e6;
+  --surface:#ffffff; --track:#ececea; --branch:#c9c9c2; --segment-active:#ffffff;
+  --photo-bg:#eeeeec; --photo-border:rgba(20,20,20,.10);
+  --scrim:rgba(251,251,250,.92); --toggle-bg:rgba(251,251,250,.96);
+  --backdrop:rgba(20,20,20,.45); --sheet-text:#44443f;
   --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 html{scroll-behavior:smooth}
-body{
-  background:
-    radial-gradient(900px 520px at 85% -80px,rgba(179,64,42,.10),transparent 60%),
-    radial-gradient(900px 620px at -10% 240px,rgba(46,94,58,.14),transparent 60%),
-    radial-gradient(rgba(46,94,58,.055) 1px,transparent 1.4px),
-    var(--cream);
-  background-size:auto,auto,22px 22px,auto;
-  color:var(--ink); font-family:var(--sans);
-}
-.wrap{max-width:720px;padding:26px 20px 64px;padding-top:calc(26px + env(safe-area-inset-top))}
-.top-scrim{background:rgba(247,241,227,.88)}
-::selection{background:rgba(179,64,42,.22)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans)}
+.wrap{max-width:760px;padding:30px 22px 72px;padding-top:calc(30px + env(safe-area-inset-top))}
+.top-scrim{background:var(--scrim)}
+::selection{background:rgba(36,56,230,.16)}
+a{color:var(--accent)}
 
 /* ---------- hero ---------- */
-.hero{position:relative;text-align:center;padding:14px 0 6px}
-.hero-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--red);margin-bottom:14px}
-.hero h1.hero-title{font-family:var(--serif);font-weight:400;font-size:clamp(52px,13vw,88px);line-height:.94;letter-spacing:-.015em;color:var(--ink)}
-.hero h1.hero-title em{font-style:italic;color:var(--red)}
-.hero-sub{max-width:34ch;margin:16px auto 0;font-size:16px;line-height:1.5;color:#4c5546}
-.tree{position:relative;height:408px;max-width:680px;margin:8px auto 0}
-.tree::before{content:"";position:absolute;left:50%;top:6px;width:300px;height:300px;transform:translateX(-50%);
-  background:radial-gradient(circle,rgba(201,147,10,.20),rgba(201,147,10,0) 65%);border-radius:50%}
+.hero{padding:6px 0 0;text-align:left}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+.hero-eyebrow{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+.theme-icon-btn{width:38px;height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  background:none;border:none;border-radius:50%;color:var(--muted);cursor:pointer;padding:0;margin:-6px -6px -6px 0}
+.theme-icon-btn:hover{color:var(--ink)}
+.theme-icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-icon-btn svg{width:20px;height:20px;display:block}
+/* Icon shows what you switch TO: moon in light theme, sun in dark. */
+.theme-icon-btn .icon-sun{display:none}
+html[data-theme="dark"] .theme-icon-btn .icon-sun{display:block}
+html[data-theme="dark"] .theme-icon-btn .icon-moon{display:none}
+.hero-eyebrow span{color:var(--muted);font-weight:400}
+.hero h1.hero-title{font-family:var(--sans);font-weight:800;font-size:clamp(46px,11.5vw,84px);
+  line-height:.98;letter-spacing:-.04em;color:var(--ink)}
+.hero-dynamic{margin-top:16px;font-size:17px;line-height:1.45;color:var(--ink);max-width:34em}
+.hero-updated{margin-top:8px;font-size:13px;color:var(--faint)}
+.tree{position:relative;height:346px;max-width:700px;margin:14px auto 0}
+.metric-toggle{display:flex;gap:22px;margin:30px 0 0;flex-wrap:wrap}
+.metric-toggle button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--sans);font-size:15px;font-weight:500;padding:4px 0;cursor:pointer}
+.metric-toggle button[aria-pressed="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+.metric-toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .tree-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.branch{fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;opacity:.75;
-  stroke-dasharray:100;stroke-dashoffset:100;animation:branchIn 1.4s ease forwards}
-.twig{fill:none;stroke:var(--green);stroke-width:1.2;opacity:.45;stroke-linecap:round;
-  stroke-dasharray:100;stroke-dashoffset:100;animation:branchIn 1s ease forwards}
-@keyframes branchIn{to{stroke-dashoffset:0}}
-.leaf{transform-origin:center;transform-box:fill-box;animation:leafPop .6s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes leafPop{from{transform:scale(0)}to{transform:scale(1)}}
-.gg-node{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:92px;height:92px;border-radius:50%;
-  background:radial-gradient(circle at 32% 28%,#3d7a4c,var(--green) 55%,var(--green-deep));
-  color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  box-shadow:0 14px 30px rgba(35,74,45,.32),inset 0 0 0 2px rgba(247,241,227,.35);z-index:3;
-  animation:ggIn .8s cubic-bezier(.2,1.4,.4,1) both}
-.gg-node::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px dashed rgba(247,241,227,.55)}
-@keyframes ggIn{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1)}}
-.gg-mono{font-family:var(--serif);font-size:34px;line-height:1}
-.gg-sprig{width:26px;height:12px;margin-bottom:2px}
-.gg-label{position:absolute;left:50%;top:100px;transform:translateX(-50%);font-family:var(--mono);
-  font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);white-space:nowrap;z-index:3}
-.tree-person{position:absolute;transform:translateX(-50%);text-align:center;z-index:2;width:96px;
-  animation:personIn .8s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes personIn{from{opacity:0;transform:translateX(-50%) translateY(16px) scale(.8)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
-.tree-photo{display:block;width:clamp(54px,13vw,84px);height:clamp(54px,13vw,84px);margin:0 auto;border-radius:50%;
-  object-fit:cover;border:3px solid var(--person,#2e5e3a);background:var(--cream-2);
-  box-shadow:0 0 0 4px var(--cream),0 12px 24px rgba(74,58,25,.22);
-  animation:floaty 5s ease-in-out infinite alternate}
-@keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-.tree-name{display:block;margin-top:8px;font-size:13px;font-weight:700;color:var(--ink)}
-.tree-steps{display:block;margin-top:1px;font-family:var(--mono);font-size:9.5px;white-space:nowrap;color:var(--muted);min-height:13px}
-.tree-guest{display:inline-block;margin-top:3px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--cream);background:var(--gold);border-radius:999px;padding:2px 7px}
-.hero-stats{position:relative;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:640px;margin:2px auto 0}
-.hero-stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 10px 13px;
-  box-shadow:var(--shadow);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.hero-stat .hs-val{font-family:var(--serif);font-size:clamp(26px,6.4vw,40px);line-height:1;color:var(--green)}
-.hero-stat:nth-child(2) .hs-val{color:var(--red)}
-.hero-stat .hs-lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:7px;line-height:1.5}
-.hero-stat .hs-who{font-size:12px;font-weight:700;color:var(--ink);margin-top:2px;min-height:15px}
-.sleep-wave{display:block;width:100%;max-width:640px;height:54px;margin:20px auto 0;overflow:visible}
-.sleep-wave path{fill:none;stroke:var(--green);stroke-width:2.5;stroke-linecap:round;
-  stroke-dasharray:100;stroke-dashoffset:100;animation:branchIn 2.2s .3s ease forwards}
-.sleep-wave .wave-soft{stroke:var(--red);opacity:.45;stroke-width:1.6;animation-delay:.55s}
-.hero-caption{text-align:center;font-family:var(--serif);font-style:italic;font-size:19px;color:var(--green);margin-top:8px}
-.hero-caption span{color:var(--muted);font-size:14px;font-style:normal;font-family:var(--sans)}
+.branch{fill:none;stroke:var(--branch);stroke-width:1;vector-effect:non-scaling-stroke}
+.gg-label{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:15px;font-weight:700;
+  color:var(--ink);white-space:nowrap}
+.tree-person{position:absolute;transform:translateX(-50%);text-align:center;width:96px}
+.tree-photo{display:block;width:76px;height:76px;margin:0 auto;border-radius:3px;object-fit:cover;background:var(--photo-bg);border:1px solid var(--photo-border)}
+.tree-person.uncle .tree-photo{width:60px;height:60px}
+.tree-name{display:block;margin-top:8px;font-size:14px;font-weight:600;color:var(--ink)}
+.tree-value{display:block;margin-top:1px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:17px}
+.tree-person.leader .tree-name{color:var(--accent);font-weight:700;text-decoration:none}
+.tree-person.leader .tree-value{color:var(--accent);font-weight:700;text-decoration:none}
+.tree-person.leader .tree-photo{border:2px solid var(--accent)}
+.tree-guest{display:block;width:max-content;max-width:none;margin:1px 0 0 50%;transform:translateX(-50%);
+  white-space:nowrap;font-size:12px;font-weight:500;color:var(--muted)}
+
+/* hero stats: one huge number, hairline only */
+.hero-stats{margin-top:4px;border-top:1px solid var(--ink);padding-top:14px}
+.hs-big .hs-lab{font-size:14px;font-weight:500;color:var(--muted)}
+.hs-big .hs-val{font-size:clamp(76px,19vw,148px);font-weight:800;letter-spacing:-.04em;line-height:.95;
+  color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
 
 /* ---------- header / tabs ---------- */
-.head{margin-top:34px;align-items:flex-end}
 .eyebrow{display:none}
-h1{font-family:var(--serif);font-weight:400;font-size:40px;letter-spacing:-.01em;color:var(--ink)}
-.sub{color:var(--muted);font-size:13px;margin-top:4px}
-.info-btn{border-color:rgba(46,94,58,.45);color:var(--green);background:var(--card);font-family:var(--serif);font-style:italic}
-.info-btn[aria-expanded="true"]{background:var(--green);border-color:var(--green);color:var(--cream)}
-.people-strip{display:block;margin:18px 0 0;background:linear-gradient(150deg,#356b44,var(--green-deep));
-  border-radius:22px;padding:18px 18px 14px;box-shadow:0 20px 40px rgba(35,74,45,.28);color:var(--cream)}
-.people-strip .points-race{margin-top:0;gap:11px}
-.race-rank{color:rgba(247,241,227,.65);font-family:var(--serif);font-size:19px}
-.race-name{color:var(--cream);font-weight:600;width:58px}
-.race-track{background:rgba(247,241,227,.18);height:11px}
-.race-pts{color:var(--cream);font-family:var(--mono);font-size:12.5px}
-.people-strip .avatar{width:34px;height:34px;box-shadow:0 0 0 2px rgba(247,241,227,.5)}
-.toggle{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:40;gap:2px;margin:20px 0 6px;
-  border:1px solid var(--line);border-radius:999px;padding:5px;background:rgba(247,241,227,.92);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 26px rgba(74,58,25,.12)}
-.toggle button{flex:1;color:var(--muted);font-size:13.5px;font-weight:600;padding:9px 6px;border-radius:999px;font-family:var(--sans)}
-.toggle button.active{color:var(--cream);background:var(--green);border-bottom:none;margin-bottom:0;box-shadow:0 6px 16px rgba(46,94,58,.35)}
-.daytoggle{gap:8px;margin:18px 0 2px;flex-wrap:wrap}
-.daytoggle button{border:1px solid rgba(46,94,58,.35);color:var(--green);background:var(--card);
-  font-size:13px;font-weight:600;padding:8px 14px;font-family:var(--sans)}
-.daytoggle button.active{color:var(--cream);background:var(--red);border-color:var(--red)}
-.daylabel{color:var(--muted);font-family:var(--mono);font-size:12px;letter-spacing:.04em;margin:12px 2px 0}
-.vs-picker select{background:var(--cream-2);color:var(--ink);border:1px solid rgba(46,94,58,.35);font-family:var(--sans);font-weight:600}
-.vs-picker .vs-mid{color:var(--red);font-family:var(--serif);font-style:italic;font-size:17px}
-.vs-win{color:#1f7a3a !important;font-weight:700}
+h1{font-family:var(--sans);font-weight:700;font-size:28px;letter-spacing:-.03em;color:var(--ink)}
+.sub{color:var(--muted);font-size:13px;margin-top:0;white-space:nowrap}
+.info-btn{width:auto;height:auto;border:none;background:none;color:var(--muted);font-family:var(--sans);
+  font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:6px 0;white-space:nowrap}
+.info-btn[aria-expanded="true"]{background:none;border:none;color:var(--accent)}
+.people-strip{display:block;margin:12px 0 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);
+  padding:12px 0;color:var(--ink)}
+.points-head-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:12px}
+.points-meta{display:flex;gap:14px;align-items:baseline;margin-left:auto}
+.people-strip .points-race{margin-top:0;gap:10px}
+.points-heading{font-family:var(--sans);font-weight:700;font-size:20px;letter-spacing:-.02em;color:var(--ink)}
+.race-rank{color:var(--faint);font-size:15px;font-weight:600}
+.race-name{color:var(--ink);font-weight:600;width:58px}
+.race-track{background:var(--track);height:8px;border-radius:0}
+.race-fill{border-radius:0}
+.race-pts{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+.people-strip .race-track{min-width:0}
+.people-strip .race-pts{width:auto;min-width:52px}
+.people-strip .avatar{width:32px;height:32px;border-radius:3px;border:1px solid var(--photo-border)}
+.people-strip .avatar.avatar-leader{border:2px solid var(--accent)}
+.people-strip .avatar-fallback{width:32px;height:32px;border:1px solid var(--photo-border);border-radius:3px}
+.people-strip .avatar-fallback.avatar-leader{border:2px solid var(--accent)}
+/* Period tabs: smaller segmented control, distinct from the plain
+   text metric toggle in the hero. */
+.toggle{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:40;display:flex;gap:2px;
+  margin:18px 0 0;border:1px solid var(--line);border-radius:8px;background:var(--track);
+  padding:3px;overflow:visible}
+.toggle button{flex:1 1 0;color:var(--muted);font-size:13px;font-weight:500;padding:6px 2px;
+  font-family:var(--sans);border:none;border-radius:6px;background:none;cursor:pointer;white-space:nowrap}
+.toggle button.active{color:var(--ink);font-weight:700;background:var(--segment-active);
+  box-shadow:0 1px 3px rgba(0,0,0,.14);border-bottom:none;margin-bottom:0}
+.toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.daytoggle{gap:22px;margin:20px 0 2px;flex-wrap:wrap}
+.daytoggle button{border:none;background:none;color:var(--muted);font-size:14px;font-weight:500;
+  padding:4px 0;font-family:var(--sans);border-radius:0}
+.daytoggle button.active{color:var(--ink);font-weight:700;border-bottom:2px solid var(--ink)}
+/* Yesterday/Today only: plain text with an accent dot, deliberately
+   unlike the metric tabs' underline and the segmented period tabs. */
+.day-choice{gap:20px}
+.day-choice button{position:relative;padding:4px 0 4px 14px;border-bottom:none}
+.day-choice button::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;
+  border-radius:50%;background:transparent;transform:translateY(-50%)}
+.day-choice button.active{color:var(--ink);font-weight:700;border-bottom:none}
+.day-choice button.active::before{background:var(--accent)}
+.day-choice button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.daylabel{color:var(--muted);font-size:14px;margin:14px 0 0}
+.vs-picker select{background:var(--surface);color:var(--ink);border:1px solid var(--line-dark);border-radius:3px;
+  font-family:var(--sans);font-size:15px;padding:8px 10px}
+.vs-picker .vs-mid{color:var(--muted);font-size:14px}
+.vs-win{color:var(--accent) !important;font-weight:700}
 
-/* ---------- boards ---------- */
-.board{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;
-  padding:20px 20px 12px;box-shadow:var(--shadow)}
-.board h2{font-family:var(--serif);font-weight:400;font-size:27px;letter-spacing:0;text-transform:none;color:var(--ink);
-  margin-bottom:6px;display:flex;align-items:center;gap:12px}
-.board h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(179,64,42,.5),rgba(179,64,42,0))}
-.row{border-bottom:1px solid #eee2c8;padding:13px 0 13px 14px;border-radius:4px}
-.row:last-of-type{border-bottom:none}
-.row::before{top:12px;bottom:12px;width:4px;border-radius:3px}
-.rank{font-family:var(--serif);font-size:30px;color:#b3a888;width:32px}
-.name{font-size:17px;font-weight:600;color:var(--ink)}
-.rowsub{color:var(--muted)}
-.avatar{width:36px;height:36px;box-shadow:0 0 0 2px var(--cream-2),0 4px 10px rgba(74,58,25,.18)}
-.avatar-fallback{background:rgba(46,94,58,.12);width:36px;height:36px}
-.val{font-family:var(--serif);font-weight:400;font-size:33px;color:var(--ink)}
-.val.green{color:#1f7a3a}
-.val.small{font-size:24px}
-.ring{width:56px;height:56px}
-.chev{color:#c2b48f}
-.row[aria-expanded="true"] .chev{color:var(--red)}
-.panel{border-bottom:1px solid #eee2c8;padding:4px 0 14px 46px}
-.panel div{color:#5c6355}
+/* ---------- boards: hairlines, no cards ---------- */
+.board{margin-top:44px}
+.board h2{font-family:var(--sans);font-weight:700;font-size:20px;letter-spacing:-.02em;text-transform:none;
+  color:var(--ink);margin-bottom:4px}
+.row{border-bottom:1px solid var(--line);padding:14px 0 14px 14px;animation:none}
+.row::before{top:14px;bottom:14px;width:3px;border-radius:0}
+.rank{font-size:20px;font-weight:600;color:var(--faint);width:30px}
+.name{font-size:16px;font-weight:600;color:var(--ink)}
+.rowsub{color:var(--muted);font-size:13px}
+.avatar{width:36px;height:36px;border-radius:3px;border:1px solid var(--photo-border);background:var(--photo-bg)}
+.avatar-fallback{background:var(--track);color:var(--muted);width:36px;height:36px;border-radius:3px}
+.val{font-family:var(--sans);font-weight:700;font-size:30px;letter-spacing:-.03em;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+.val.green{color:var(--accent)}
+.val.small{font-size:23px}
+.ring{width:54px;height:54px}
+.ring text,svg text{font-family:var(--sans)}
+.chev{color:var(--faint)}
+.row[aria-expanded="true"] .chev{color:var(--ink)}
+.panel{border-bottom:1px solid var(--line);padding:4px 0 16px 44px}
+.panel div{color:var(--muted);font-size:14px}
 .panel div b{color:var(--ink);font-weight:600}
+/* Delta text is neutral grey: direction (sign) and score tier (ring
+   colour) are different facts, so a red "-6" never sits by a green ring. */
 .delta{color:var(--muted)}
-.delta.up{color:#2e7d46}
-.delta.down{color:var(--red)}
-.personal-row{border-bottom:1px solid #eee2c8;color:var(--ink)}
-.summary{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;
-  padding:20px 20px 10px;box-shadow:var(--shadow)}
-.summary h2{font-family:var(--serif);font-weight:400;font-size:27px;letter-spacing:0;text-transform:none;color:var(--ink);margin-bottom:6px}
-.summary-row{border-bottom:1px solid #eee2c8;padding:11px 0}
-.summary-label{font-family:var(--mono);font-size:11px;color:var(--red)}
-.summary-leader{color:var(--ink);font-weight:600}
-.person-table h3{font-family:var(--serif);font-weight:400;font-size:24px}
-th{color:var(--green);font-family:var(--mono);font-size:10.5px;border-bottom:1.5px solid var(--line)}
-td{border-bottom:1px solid #f0e6cf;color:#39412f}
+.delta.up,.delta.down{color:var(--muted)}
+.personal-row{border-bottom:1px solid var(--line);color:var(--ink)}
+.board-extra-hidden{display:none !important}
+.show-all-btn{background:none;border:none;color:var(--muted);font-family:var(--sans);font-size:14px;
+  font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:10px 0 2px;cursor:pointer}
+.show-all-btn:hover{color:var(--ink)}
+.show-all-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.summary{margin-top:44px;border-top:none;padding-top:0}
+.summary h2{font-family:var(--sans);font-weight:700;font-size:20px;letter-spacing:-.02em;text-transform:none;
+  color:var(--ink);margin-bottom:4px}
+.summary-row{border-bottom:1px solid var(--line);padding:12px 0}
+.summary-label{font-size:14px;letter-spacing:0;text-transform:none;color:var(--muted)}
+.summary-leader{color:var(--ink);font-weight:600;font-size:15px}
+.person-table h3{font-family:var(--sans);font-weight:700;font-size:18px;letter-spacing:-.02em}
+th{color:var(--muted);font-size:13px;letter-spacing:0;text-transform:none;font-weight:500;
+  border-bottom:1px solid var(--ink)}
+td{border-bottom:1px solid var(--line);color:var(--ink)}
 td:first-child{color:var(--muted)}
-td.green{color:#1f7a3a;font-weight:700}
-.trend-tooltip{color:var(--muted)}
+td.green{color:var(--accent);font-weight:700}
+.trend-tooltip{color:var(--muted);font-size:13px}
 .trend-tooltip b{color:var(--ink)}
 
-/* ---------- Right Now stage ---------- */
-.stage{border:1px solid #2c4632;border-radius:18px;padding-top:34px;
-  background:
-    radial-gradient(1.5px 1.5px at 12% 18%,rgba(247,241,227,.8),transparent 60%),
-    radial-gradient(1.5px 1.5px at 34% 9%,rgba(247,241,227,.6),transparent 60%),
-    radial-gradient(1.5px 1.5px at 58% 15%,rgba(247,241,227,.7),transparent 60%),
-    radial-gradient(1.5px 1.5px at 76% 7%,rgba(247,241,227,.55),transparent 60%),
-    radial-gradient(190px 120px at 86% 4%,rgba(201,147,10,.38),transparent 70%),
-    radial-gradient(150% 95% at 50% 122%,rgba(46,94,58,.55),transparent 62%),
-    linear-gradient(180deg,#000 0%,#000 70%,#0a140c 100%)}
+/* ---------- Right Now: one plain black band ---------- */
+.stage{border:none;border-radius:0;padding-top:34px;background:#000}
 .sprite{background:#000}
-.sprite-fallback span{background:rgba(247,241,227,.08);box-shadow:inset 0 0 0 2px rgba(247,241,227,.28)}
-.shadow{background:radial-gradient(ellipse at center,rgba(247,241,227,.16),rgba(247,241,227,0) 70%)}
-.zzz{color:#cfe3c8;font-family:var(--serif);font-style:italic}
-.ground{background:rgba(247,241,227,.22)}
-.label .name{font-size:13.5px;color:var(--cream)}
-.label .batt{color:rgba(247,241,227,.68);font-size:10.5px;white-space:nowrap;letter-spacing:-.02em}
-.battbar{background:rgba(247,241,227,.18);width:48px}
-.bb-legend{color:var(--muted);white-space:normal;line-height:1.5;margin:12px 2px 8px}
+.sprite-fallback span{background:rgba(255,255,255,.08);color:#ccc;border-radius:3px}
+.shadow{background:radial-gradient(ellipse at center,rgba(255,255,255,.14),rgba(255,255,255,0) 70%)}
+.zzz{color:#bbb}
+.ground{background:rgba(255,255,255,.2)}
+.label .name{font-size:13px;color:#fff}
+.label .batt{color:rgba(255,255,255,.65);font-size:11px;white-space:nowrap}
+.battbar{background:rgba(255,255,255,.18);width:48px;border-radius:0}
+.battfill{border-radius:0}
+.bb-legend{color:var(--muted);white-space:normal;line-height:1.5;margin:12px 0 0;font-size:13px}
 
 /* ---------- info sheet / a2hs ---------- */
-.info-backdrop{background:rgba(35,54,38,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.info-sheet{max-width:640px;background:var(--cream-2);color:var(--ink);border:1px solid var(--line);
-  box-shadow:0 -18px 50px rgba(35,54,38,.3)}
-.info-sheet h3{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:0;text-transform:none;color:var(--ink)}
-.info-close{border-color:rgba(46,94,58,.35);color:var(--green)}
-.info-sheet p{color:#4c5546}
+.info-backdrop{background:var(--backdrop)}
+.info-sheet{max-width:640px;background:var(--surface);color:var(--ink);border-radius:12px 12px 0 0}
+@media (min-width:600px){.info-sheet{border-radius:12px}}
+.info-sheet h3{font-family:var(--sans);font-weight:700;font-size:19px;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
+.info-close{border:1px solid var(--line-dark);color:var(--muted);border-radius:3px}
+.info-sheet p{color:var(--sheet-text)}
 .info-sheet p b{color:var(--ink)}
-.a2hs-card{background:var(--cream-2);border:1px solid var(--line);border-radius:16px;color:var(--ink);box-shadow:var(--shadow)}
+.a2hs-card{background:var(--surface);border:1px solid var(--line-dark);border-radius:6px;color:var(--ink);
+  box-shadow:0 12px 32px rgba(0,0,0,.14)}
 .a2hs-close{color:var(--muted)}
-.a2hs-install{background:var(--green);border-color:var(--green);color:var(--cream);font-weight:600}
+.a2hs-install{background:none;border:none;color:var(--accent);font-weight:700;padding:6px 2px}
 
 @media (max-width:430px){
-  .wrap{padding-left:16px;padding-right:16px}
-  .tree-person{width:64px}
-  .tree-name{font-size:12px}
-  .board,.summary{padding:17px 16px 10px;border-radius:19px}
-  .board h2,.summary h2{font-size:24px}
-  .toggle button{font-size:12.5px;padding:8px 3px}
+  .wrap{padding-left:18px;padding-right:18px}
+  .tree{height:334px}
+  .tree-person{width:72px}
+  .tree-photo{width:64px;height:64px}
+  .tree-person.uncle .tree-photo{width:52px;height:52px}
+  .tree-name{font-size:13px}
+  .tree-value{font-size:12px}
+  .metric-toggle{gap:18px}
   .label .name{font-size:12px;gap:3px}
   .label .dot{width:6px;height:6px}
   .sprite-row{height:176px}
-  .panel{padding-left:46px}
+  .panel{padding-left:44px}
 }
 @media (prefers-reduced-motion:reduce){
-  .branch,.twig,.sleep-wave path{animation:none;stroke-dashoffset:0}
-  .leaf,.gg-node,.tree-person,.tree-photo{animation:none}
   html{scroll-behavior:auto}
 }
+
+/* ---------- dark theme: manual toggle, defaults to system setting ---------- */
+html[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#111214; --ink:#f2f2ef; --muted:#b8b8b2; --faint:#8e8e88;
+    --line:#2c2d30; --line-dark:#45464a; --accent:#8296ff;
+    --surface:#1a1b1e; --track:#2a2b2e; --branch:#5c5d60; --segment-active:#3d3e42;
+    --photo-bg:#232427; --photo-border:rgba(255,255,255,.16);
+    --scrim:rgba(17,18,20,.92); --toggle-bg:rgba(17,18,20,.96);
+    --backdrop:rgba(0,0,0,.65); --sheet-text:#c9c9c2;
+  }
+}
+html[data-theme="dark"] ::selection{background:rgba(130,150,255,.30)}
+html[data-theme="dark"] .stage{border:1px solid var(--line)}
+html[data-theme="dark"] .a2hs-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
 <div class="top-scrim"></div>
 <div class="wrap">
   <header class="hero">
-    <p class="hero-eyebrow">Descendants of the Great Great Grandma</p>
-    <h1 class="hero-title">ok who&rsquo;s<br><em>actually winning</em></h1>
-    <p class="hero-sub">Sleep, recovery, steps, strain. Check back in 30 minutes, it&rsquo;ll change.</p>
-    <div class="tree" aria-label="Family tree: Great Great Grandma branching to Austin, Jordan, Ethan, Jadon, Jacob and Ella">
-      <svg class="tree-svg" viewBox="0 0 720 408" preserveAspectRatio="none" aria-hidden="true"><path class="branch" pathLength="100" style="animation-delay:0.15s" d="M360,126 C360,168 65,160 65,194"/><path class="branch" pathLength="100" style="animation-delay:0.25s" d="M360,126 C360,168 184,160 184,228"/><path class="branch" pathLength="100" style="animation-delay:0.35s" d="M360,126 C360,168 302,160 302,194"/><path class="branch" pathLength="100" style="animation-delay:0.45s" d="M360,126 C360,168 418,160 418,228"/><path class="branch" pathLength="100" style="animation-delay:0.55s" d="M360,126 C360,168 536,160 536,194"/><path class="branch" pathLength="100" style="animation-delay:0.65s" d="M360,126 C360,168 655,160 655,228"/><ellipse class="leaf" cx="256" cy="152" rx="6.5" ry="3.6" fill="#2e5e3a" opacity="0.85" transform="rotate(38 256 152)" style="animation-delay:0.70s"/><ellipse class="leaf" cx="169" cy="168" rx="6.5" ry="3.6" fill="#b3402a" opacity="0.85" transform="rotate(-38 169 168)" style="animation-delay:0.82s"/><ellipse class="leaf" cx="74" cy="184" rx="6.5" ry="3.6" fill="#7fa653" opacity="0.85" transform="rotate(38 74 184)" style="animation-delay:0.94s"/><ellipse class="leaf" cx="312" cy="165" rx="6.5" ry="3.6" fill="#b3402a" opacity="0.85" transform="rotate(-38 312 165)" style="animation-delay:0.80s"/><ellipse class="leaf" cx="232" cy="189" rx="6.5" ry="3.6" fill="#7fa653" opacity="0.85" transform="rotate(38 232 189)" style="animation-delay:0.92s"/><ellipse class="leaf" cx="203" cy="213" rx="6.5" ry="3.6" fill="#c9930a" opacity="0.85" transform="rotate(-38 203 213)" style="animation-delay:1.04s"/><ellipse class="leaf" cx="332" cy="152" rx="6.5" ry="3.6" fill="#7fa653" opacity="0.85" transform="rotate(38 332 152)" style="animation-delay:0.90s"/><ellipse class="leaf" cx="330" cy="168" rx="6.5" ry="3.6" fill="#c9930a" opacity="0.85" transform="rotate(-38 330 168)" style="animation-delay:1.02s"/><ellipse class="leaf" cx="297" cy="184" rx="6.5" ry="3.6" fill="#2e5e3a" opacity="0.85" transform="rotate(38 297 184)" style="animation-delay:1.14s"/><ellipse class="leaf" cx="388" cy="165" rx="6.5" ry="3.6" fill="#c9930a" opacity="0.85" transform="rotate(-38 388 165)" style="animation-delay:1.00s"/><ellipse class="leaf" cx="390" cy="189" rx="6.5" ry="3.6" fill="#2e5e3a" opacity="0.85" transform="rotate(38 390 189)" style="animation-delay:1.12s"/><ellipse class="leaf" cx="423" cy="213" rx="6.5" ry="3.6" fill="#b3402a" opacity="0.85" transform="rotate(-38 423 213)" style="animation-delay:1.24s"/><ellipse class="leaf" cx="408" cy="152" rx="6.5" ry="3.6" fill="#2e5e3a" opacity="0.85" transform="rotate(38 408 152)" style="animation-delay:1.10s"/><ellipse class="leaf" cx="488" cy="168" rx="6.5" ry="3.6" fill="#b3402a" opacity="0.85" transform="rotate(-38 488 168)" style="animation-delay:1.22s"/><ellipse class="leaf" cx="517" cy="184" rx="6.5" ry="3.6" fill="#7fa653" opacity="0.85" transform="rotate(38 517 184)" style="animation-delay:1.34s"/><ellipse class="leaf" cx="464" cy="165" rx="6.5" ry="3.6" fill="#b3402a" opacity="0.85" transform="rotate(-38 464 165)" style="animation-delay:1.20s"/><ellipse class="leaf" cx="551" cy="189" rx="6.5" ry="3.6" fill="#7fa653" opacity="0.85" transform="rotate(38 551 189)" style="animation-delay:1.32s"/><ellipse class="leaf" cx="646" cy="213" rx="6.5" ry="3.6" fill="#c9930a" opacity="0.85" transform="rotate(-38 646 213)" style="animation-delay:1.44s"/></svg>
-      <div class="gg-node" aria-hidden="true">
-        <svg class="gg-sprig" viewBox="0 0 26 12" aria-hidden="true"><path d="M13 11 C13 6 10 3 5 2 M13 11 C13 6 16 3 21 2 M13 11 L13 3" fill="none" stroke="#f7f1e3" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="2" r="2" fill="#f7f1e3"/><circle cx="21" cy="2" r="2" fill="#f7f1e3"/><circle cx="13" cy="3" r="2" fill="#f7f1e3"/></svg>
-        <span class="gg-mono">GG</span>
-      </div>
+    <div class="hero-top">
+      <p class="hero-eyebrow">Descendants of the Great Great Grandma</p>
+      <button type="button" id="theme-toggle-btn" class="theme-icon-btn" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A8.5 8.5 0 1 1 9.5 3.4a7 7 0 0 0 11.1 11.1z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>
+      </button>
+    </div>
+    <h1 class="hero-title">Leaderboard</h1>
+    <p class="hero-dynamic" id="hero-dynamic" hidden></p>
+    <p class="hero-updated" id="hero-updated" hidden></p>
+    <div class="metric-toggle" role="group" aria-label="Metric shown in the family tree">
+      <button type="button" data-metric="steps" aria-pressed="true">Steps</button>
+      <button type="button" data-metric="sleep" aria-pressed="false">Sleep</button>
+      <button type="button" data-metric="recovery" aria-pressed="false">Recovery</button>
+      <button type="button" data-metric="strain" aria-pressed="false">Strain</button>
+    </div>
+    <div class="tree" aria-label="Family tree: Great Great Grandma, then uncles Jadon and Jordan, then siblings Austin, Jacob and Ella, and their cousin Ethan">
+      <svg class="tree-svg" viewBox="0 0 720 346" preserveAspectRatio="none" aria-hidden="true"><path class="branch" d="M360,32 L360,44"/><path class="branch" d="M238,44 L482,44"/><path class="branch" d="M238,44 L238,62"/><path class="branch" d="M482,44 L482,62"/><path class="branch" d="M360,44 L360,188"/><path class="branch" d="M130,188 L605,188"/><path class="branch" d="M130,188 L130,204"/><path class="branch" d="M274,188 L274,204"/><path class="branch" d="M418,188 L418,204"/><path class="branch" d="M605,188 L605,204"/></svg>
       <span class="gg-label">Great Great Grandma</span>
-      <div class="tree-person" style="left:9%;top:200px;--person:#2563eb;animation-delay:0.15s"><img class="tree-photo" style="animation-delay:0.15s" src="https://auswoo.github.io/garmin-leaderboard/assets/austin.jpg" alt="Austin" loading="eager"><span class="tree-name">Austin</span><span class="tree-steps" data-hero-steps="Austin"></span></div><div class="tree-person" style="left:25.5%;top:234px;--person:#ea580c;animation-delay:0.25s"><img class="tree-photo" style="animation-delay:0.25s" src="https://auswoo.github.io/garmin-leaderboard/assets/jordan.jpg" alt="Jordan" loading="eager"><span class="tree-name">Jordan</span><span class="tree-steps" data-hero-steps="Jordan"></span></div><div class="tree-person" style="left:42%;top:200px;--person:#7c3aed;animation-delay:0.35s"><img class="tree-photo" style="animation-delay:0.35s" src="https://auswoo.github.io/garmin-leaderboard/assets/ethan.jpg" alt="Ethan" loading="eager"><span class="tree-name">Ethan</span><span class="tree-steps" data-hero-steps="Ethan"></span></div><div class="tree-person" style="left:58%;top:234px;--person:#db2777;animation-delay:0.45s"><img class="tree-photo" style="animation-delay:0.45s" src="https://auswoo.github.io/garmin-leaderboard/assets/jadon-photo.jpg" alt="Jadon" loading="eager"><span class="tree-name">Jadon</span><span class="tree-steps" data-hero-steps="Jadon"></span></div><div class="tree-person" style="left:74.5%;top:200px;--person:#0f766e;animation-delay:0.55s"><img class="tree-photo" style="animation-delay:0.55s" src="https://auswoo.github.io/garmin-leaderboard/assets/jacob-photo.jpg" alt="Jacob" loading="eager"><span class="tree-name">Jacob</span><span class="tree-steps" data-hero-steps="Jacob"></span></div><div class="tree-person" style="left:91%;top:234px;--person:#b8860b;animation-delay:0.65s"><img class="tree-photo" style="animation-delay:0.65s" src="https://auswoo.github.io/garmin-leaderboard/assets/ella-photo.jpg" alt="Ella" loading="eager"><span class="tree-name">Ella</span><span class="tree-steps" data-hero-steps="Ella"></span><span class="tree-guest">Guest</span></div>
+      <div class="tree-person uncle" style="left:33%;top:62px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jadon-photo.jpg" alt="Jadon" loading="eager"><span class="tree-name">Jadon</span><span class="tree-value" data-hero-person="Jadon"></span></div><div class="tree-person uncle" style="left:67%;top:62px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jordan.jpg" alt="Jordan" loading="eager"><span class="tree-name">Jordan</span><span class="tree-value" data-hero-person="Jordan"></span></div>
+      <div class="tree-person " style="left:18%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/austin.jpg" alt="Austin" loading="eager"><span class="tree-name">Austin</span><span class="tree-value" data-hero-person="Austin"></span></div><div class="tree-person " style="left:38%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/jacob-photo.jpg" alt="Jacob" loading="eager"><span class="tree-name">Jacob</span><span class="tree-value" data-hero-person="Jacob"></span></div><div class="tree-person " style="left:58%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/ella-photo.jpg" alt="Ella" loading="eager"><span class="tree-name">Ella</span><span class="tree-value" data-hero-person="Ella"></span><span class="tree-guest">Guest &middot; not scored</span></div><div class="tree-person " style="left:84%;top:204px"><img class="tree-photo" src="https://auswoo.github.io/garmin-leaderboard/assets/ethan.jpg" alt="Ethan" loading="eager"><span class="tree-name">Ethan</span><span class="tree-value" data-hero-person="Ethan"></span></div>
     </div>
     <div class="hero-stats" id="hero-stats" hidden>
-      <div class="hero-stat"><div class="hs-val" id="hs-steps">&mdash;</div><div class="hs-lab">Family steps<br>this week</div><div class="hs-who"></div></div>
-      <div class="hero-stat"><div class="hs-val" id="hs-recovery">&mdash;</div><div class="hs-lab">Top recovery<br>today</div><div class="hs-who" id="hs-recovery-who"></div></div>
-      <div class="hero-stat"><div class="hs-val" id="hs-sleep">&mdash;</div><div class="hs-lab">Best sleep<br>last night</div><div class="hs-who" id="hs-sleep-who"></div></div>
+      <div class="hs-big">
+        <div class="hs-lab">Family steps this week</div>
+        <div class="hs-val" id="hs-steps">&mdash;</div>
+      </div>
     </div>
-    <svg class="sleep-wave" viewBox="0 0 640 54" preserveAspectRatio="none" aria-hidden="true">
-      <path pathLength="100" d="M4,38 C60,38 80,14 130,16 C180,18 200,42 255,40 C310,38 330,8 385,10 C440,12 455,44 510,40 C560,36 585,20 636,22"/>
-      <path class="wave-soft" pathLength="100" d="M4,46 C70,46 95,28 150,29 C205,30 225,48 285,46 C345,44 360,22 420,23 C480,24 500,48 555,45 C595,43 615,34 636,35"/>
-    </svg>
-    <p class="hero-caption">Steps under each name are today&rsquo;s.</p>
   </header>
-    <div class="head">
-    <h1>Leaderboard</h1>
-    <button id="info-btn" class="info-btn" aria-expanded="false" aria-controls="info-panel" title="How the numbers are computed">i</button>
-  </div>
-  <p class="sub" id="sub-line">Oct 29&ndash;Nov 4, 2026 &middot; Updated 10:57 AM PST</p>
+  <p class="sub" id="sub-line" hidden>Oct 29&ndash;Nov 4, 2026</p>
+  <button id="info-btn" class="info-btn" hidden aria-expanded="false" aria-controls="info-panel" title="How the numbers are computed">How it works</button>
 
   <div id="info-backdrop" class="info-backdrop hidden">
   <div id="info-panel" class="info-sheet" role="dialog" aria-modal="true" aria-label="How the numbers are computed">
@@ -411,9 +449,9 @@ td.green{color:#1f7a3a;font-weight:700}
   </div>
 
   <div id="daily-view">
-    <div class="daytoggle">
-      <button id="day-yesterday">Yesterday &middot; Oct 24</button>
-      <button id="day-today" class="active">Today &middot; Oct 25</button>
+    <div class="daytoggle day-choice">
+      <button id="day-yesterday" aria-pressed="false">Yesterday</button>
+      <button id="day-today" class="active" aria-pressed="true">Today</button>
     </div>
     <p class="daylabel" id="daylabel">Full day</p>
     <div id="daily-boards"></div>
@@ -485,10 +523,31 @@ const MEMBERS = PEOPLE.filter((p) => !p.guest);
 const META = BOARD.meta;
 const fmt = (n) => n.toLocaleString("en-US");
 const show = (v) => (v === null || v === undefined ? "\u2014" : v);
+// HRV always renders as a whole number (data carries long decimals).
+const showHrv = (v) => (v === null || v === undefined ? "\u2014" : String(Math.round(v)));
+const roundHrvText = (t) => (t == null ? t : String(t).replace(/\d+\.\d+/g, (m) => String(Math.round(parseFloat(m)))));
 
 const AVATARS = { "Ethan": "https://auswoo.github.io/garmin-leaderboard/assets/ethan.jpg", "Austin": "https://auswoo.github.io/garmin-leaderboard/assets/austin.jpg", "Jordan": "https://auswoo.github.io/garmin-leaderboard/assets/jordan.jpg", "Jadon": "https://auswoo.github.io/garmin-leaderboard/assets/jadon-photo.jpg", "Jacob": "https://auswoo.github.io/garmin-leaderboard/assets/jacob-photo.jpg", "Ella": "https://auswoo.github.io/garmin-leaderboard/assets/ella-photo.jpg" };
-const CHART_COLORS = {"Austin": "#2563eb", "Jordan": "#ea580c", "Ethan": "#7c3aed", "Jadon": "#db2777", "Jacob": "#0f766e", "Ella": "#b8860b"};
- function avatarHtml(name) { if (AVATARS[name]) { return '<img class="avatar" src="' + AVATARS[name] + '" alt="">'; } return '<span class="avatar-fallback" style="color:' + (CHART_COLORS[name] || "#2e5e3a") + '">' + name.charAt(0) + '</span>'; }
+// Chart/person colours follow the selected theme (data-theme, set
+// pre-paint in <head>: saved choice, else system setting), not the
+// system setting directly, so the manual toggle can override it.
+let DARK_SCHEME, ACCENT, CHART_COLORS, CHART_GRID, CHART_GRID_SOFT,
+    CHART_TEXT, CHART_BG, RING_TRACK, RING_TEXT;
+function setThemeColors() {
+  DARK_SCHEME = document.documentElement.getAttribute("data-theme") === "dark";
+  ACCENT = DARK_SCHEME ? "#8296ff" : "#2438e6";
+  CHART_COLORS = DARK_SCHEME
+    ? {"Austin": "#5aa2ff", "Jordan": "#ff8a5c", "Ethan": "#b79cff", "Jadon": "#f472b6", "Jacob": "#2dd4bf", "Ella": "#f5c542"}
+    : {"Austin": "#2563eb", "Jordan": "#ea580c", "Ethan": "#7c3aed", "Jadon": "#db2777", "Jacob": "#0f766e", "Ella": "#b8860b"};
+  CHART_GRID = DARK_SCHEME ? "rgba(242,242,239,0.10)" : "rgba(20,20,20,0.08)";
+  CHART_GRID_SOFT = DARK_SCHEME ? "rgba(242,242,239,0.08)" : "rgba(20,20,20,0.07)";
+  CHART_TEXT = DARK_SCHEME ? "#a9a9a2" : "#8a8a84";
+  CHART_BG = DARK_SCHEME ? "#111214" : "#fbfbfa";
+  RING_TRACK = DARK_SCHEME ? "#2c2d30" : "#e3e3de";
+  RING_TEXT = DARK_SCHEME ? "#f2f2ef" : "#151515";
+}
+setThemeColors();
+ function avatarHtml(name, highlighted) { const cls = highlighted ? " avatar-leader" : ""; if (AVATARS[name]) { return '<img class="avatar' + cls + '" src="' + AVATARS[name] + '" alt="">'; } return '<span class="avatar-fallback' + cls + '" style="color:' + (CHART_COLORS[name] || ACCENT) + '">' + name.charAt(0) + '</span>'; }
  function expandableRow(rank, name, valHtml, panelHtml, subline, delta) {
   const btn = document.createElement("button");
   btn.className = "row";
@@ -509,7 +568,7 @@ const CHART_COLORS = {"Austin": "#2563eb", "Jordan": "#ea580c", "Ethan": "#7c3ae
 function recoveryPanel(p, i) {
   const bat = p.battery[i] || [null, null, null];
   return "<div><b>Sleep score:</b> " + show(p.sleep[i]) + "</div>"
-    + "<div><b>HRV last night:</b> " + show(p.hrv[i]) + "</div>"
+    + "<div><b>HRV last night:</b> " + showHrv(p.hrv[i]) + "</div>"
     + "<div><b>Body Battery charged:</b> " + show(bat[1]) + "</div>";
 }
 
@@ -584,16 +643,18 @@ function ringHtml(value, max, hueFn, display) {
   const frac = Math.max(0, Math.min(1, value / max));
   const col = hueFn(frac);
   const off = (1 - frac) * C;
-  return '<span class="ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="rgba(46,94,58,0.16)" stroke-width="3.5"/><circle cx="26" cy="26" r="20" fill="none" stroke="' + col + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" fill="#1d2b1f" font-size="13" font-weight="600">' + display + '</text></svg></span>';
+  return '<span class="ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="' + RING_TRACK + '" stroke-width="3.5"/><circle cx="26" cy="26" r="20" fill="none" stroke="' + col + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" fill="' + RING_TEXT + '" font-size="13" font-weight="600">' + display + '</text></svg></span>';
 }
-const recoveryColor = (frac) => { const v = frac * 100; if (v < 34) return "#e5484d"; if (v <= 66) return "#c98a04"; return "#2e9e4f"; };
-const strainColor = (frac) => 'hsl(' + Math.round(215 + frac * 65) + ', 75%, 42%)';
-function renderBoard(container, title, ranked) {
+const recoveryColor = (frac) => { const v = frac * 100; if (v < 34) return DARK_SCHEME ? "#f87171" : "#e5484d"; if (v <= 66) return DARK_SCHEME ? "#f0a832" : "#b45309"; return DARK_SCHEME ? "#4ade80" : "#1c7c3c"; };
+const strainColor = (frac) => 'hsl(' + Math.round(215 + frac * 65) + ', ' + (DARK_SCHEME ? '80%, 68%' : '75%, 42%') + ')';
+function renderBoard(container, title, ranked, opts) {
   const sec = document.createElement("div");
   sec.className = "board";
   const h = document.createElement("h2");
   h.textContent = title;
   sec.appendChild(h);
+  const collapsible = !!(opts && opts.topN && ranked.length > opts.topN);
+  const extraEls = [];
   ranked.forEach((entry, idx) => {
     const [btn, panel] = expandableRow(idx + 1, entry.person.name, entry.valHtml, entry.panelHtml, entry.subline, entry.delta);
     btn.style.animationDelay = (idx * 50) + "ms";
@@ -601,12 +662,38 @@ function renderBoard(container, title, ranked) {
       const valEl = btn.querySelector(".val");
       if (valEl) valEl.classList.add("green");
       const ringText = btn.querySelector(".ring text");
-      if (ringText && ringText.setAttribute) ringText.setAttribute("fill", "#1f7a3a");
+      if (ringText && ringText.setAttribute) ringText.setAttribute("fill", ACCENT);
+    }
+    if (collapsible && idx >= opts.topN) {
+      btn.classList.add("board-extra-hidden");
+      panel.classList.add("board-extra-hidden");
+      extraEls.push(btn, panel);
     }
     sec.appendChild(btn);
     sec.appendChild(panel);
   });
+  if (collapsible) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "show-all-btn";
+    more.textContent = "Show all";
+    more.setAttribute("aria-expanded", "false");
+    more.addEventListener("click", () => {
+      const open = more.getAttribute("aria-expanded") !== "true";
+      extraEls.forEach((el) => el.classList.toggle("board-extra-hidden", !open));
+      if (!open) extraEls.forEach((el) => {
+        if (el.classList.contains("panel")) el.classList.remove("open");
+        if (el.classList.contains("row")) el.setAttribute("aria-expanded", "false");
+      });
+      more.textContent = open ? "Show less" : "Show all";
+      more.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    sec.appendChild(more);
+  }
   container.appendChild(sec);
+}
+function collapseShowAllBoards() {
+  document.querySelectorAll(".show-all-btn[aria-expanded=\"true\"]").forEach((b) => b.click());
 }
 
 
@@ -633,7 +720,7 @@ function placeEndLabels(items, H, withDot) {
   }
   let out = "";
   sorted.forEach((l) => {
-    if (withDot) out += '<circle cx="' + l.x + '" cy="' + l.py + '" r="4" fill="' + l.col + '" stroke="#fffaf0" stroke-width="1.5"/>';
+    if (withDot) out += '<circle cx="' + l.x + '" cy="' + l.py + '" r="4" fill="' + l.col + '" stroke="' + CHART_BG + '" stroke-width="1.5"/>';
     if (l.ly !== l.py + 4) out += '<line x1="' + (l.x + 4) + '" y1="' + l.py + '" x2="' + (l.x + 6) + '" y2="' + (l.ly - 4) + '" stroke="' + l.col + '" stroke-opacity="0.5" stroke-width="1"/>';
     out += '<text x="' + (l.x + 6) + '" y="' + l.ly + '" fill="' + l.col + '" font-size="12">' + l.name + '</text>';
   });
@@ -648,24 +735,24 @@ function renderHRChart(dayIdx) {
   const y = (v) => PT + (1 - (v - yMin) / (yMax - yMin)) * (H - PT - PB);
   let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
   [["12am", 0], ["6am", 360], ["12pm", 720], ["6pm", 1080], ["12am", 1440]].forEach(([label, m]) => {
-    svg += '<line x1="' + x(m) + '" y1="' + PT + '" x2="' + x(m) + '" y2="' + (H - PB) + '" stroke="rgba(46,94,58,0.12)"/>';
-    svg += '<text x="' + x(m) + '" y="' + (H - 6) + '" fill="#7a7563" font-size="11" text-anchor="middle">' + label + '</text>';
+    svg += '<line x1="' + x(m) + '" y1="' + PT + '" x2="' + x(m) + '" y2="' + (H - PB) + '" stroke="' + CHART_GRID + '"/>';
+    svg += '<text x="' + x(m) + '" y="' + (H - 6) + '" fill="' + CHART_TEXT + '" font-size="11" text-anchor="middle">' + label + '</text>';
   });
   [40, 80, 120, 160].forEach((v) => {
-    svg += '<line x1="' + PL + '" y1="' + y(v) + '" x2="' + (W - PR) + '" y2="' + y(v) + '" stroke="rgba(46,94,58,0.09)"/>';
-    svg += '<text x="' + (PL - 4) + '" y="' + (y(v) + 4) + '" fill="#7a7563" font-size="11" text-anchor="end">' + v + '</text>';
+    svg += '<line x1="' + PL + '" y1="' + y(v) + '" x2="' + (W - PR) + '" y2="' + y(v) + '" stroke="' + CHART_GRID_SOFT + '"/>';
+    svg += '<text x="' + (PL - 4) + '" y="' + (y(v) + 4) + '" fill="' + CHART_TEXT + '" font-size="11" text-anchor="end">' + v + '</text>';
   });
   PEOPLE.forEach((p) => {
     const r = p.rhr ? p.rhr[dayIdx] : null;
     if (r == null) return;
-    const col = CHART_COLORS[p.name] || "#2e5e3a";
+    const col = CHART_COLORS[p.name] || ACCENT;
     svg += '<line x1="' + PL + '" y1="' + y(r) + '" x2="' + (W - PR) + '" y2="' + y(r) + '" stroke="' + col + '" stroke-opacity="0.35" stroke-dasharray="4 4" stroke-width="1"/>';
   });
   const hrLabels = [];
   PEOPLE.forEach((p) => {
     const series = p.hrSeries ? p.hrSeries[dayIdx] : null;
     if (!series) return;
-    const col = CHART_COLORS[p.name] || "#2e5e3a";
+    const col = CHART_COLORS[p.name] || ACCENT;
     let seg = [];
     let lastX = null, lastY = null;
     const flush = () => {
@@ -694,18 +781,18 @@ function renderBatteryChart(dayIdx) {
   const y = (v) => PT + (1 - (v - yMin) / (yMax - yMin)) * (H - PT - PB);
   let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
   [["12am", 0], ["6am", 360], ["12pm", 720], ["6pm", 1080], ["12am", 1440]].forEach(([label, m]) => {
-    svg += '<line x1="' + x(m) + '" y1="' + PT + '" x2="' + x(m) + '" y2="' + (H - PB) + '" stroke="rgba(46,94,58,0.12)"/>';
-    svg += '<text x="' + x(m) + '" y="' + (H - 6) + '" fill="#7a7563" font-size="11" text-anchor="middle">' + label + '</text>';
+    svg += '<line x1="' + x(m) + '" y1="' + PT + '" x2="' + x(m) + '" y2="' + (H - PB) + '" stroke="' + CHART_GRID + '"/>';
+    svg += '<text x="' + x(m) + '" y="' + (H - 6) + '" fill="' + CHART_TEXT + '" font-size="11" text-anchor="middle">' + label + '</text>';
   });
   [0, 25, 50, 75, 100].forEach((v) => {
-    svg += '<line x1="' + PL + '" y1="' + y(v) + '" x2="' + (W - PR) + '" y2="' + y(v) + '" stroke="rgba(46,94,58,0.09)"/>';
-    svg += '<text x="' + (PL - 4) + '" y="' + (y(v) + 4) + '" fill="#7a7563" font-size="11" text-anchor="end">' + v + '</text>';
+    svg += '<line x1="' + PL + '" y1="' + y(v) + '" x2="' + (W - PR) + '" y2="' + y(v) + '" stroke="' + CHART_GRID_SOFT + '"/>';
+    svg += '<text x="' + (PL - 4) + '" y="' + (y(v) + 4) + '" fill="' + CHART_TEXT + '" font-size="11" text-anchor="end">' + v + '</text>';
   });
   const battLabels = [];
   PEOPLE.forEach((p) => {
     const series = p.batterySeries ? p.batterySeries[dayIdx] : null;
     if (!series) return;
-    const col = CHART_COLORS[p.name] || "#2e5e3a";
+    const col = CHART_COLORS[p.name] || ACCENT;
     let seg = [];
     let lastX = null, lastY = null;
     const flush = () => {
@@ -753,22 +840,22 @@ function renderSleepChart(dayIdx) {
   let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
   for (let v = Math.ceil(winStart / 180) * 180; v <= winEnd; v += 180) {
     const m = (axisStart + v) % 1440;
-    svg += '<line x1="' + x(v) + '" y1="' + PT + '" x2="' + x(v) + '" y2="' + (PT + MEMBERS.length * rowH) + '" stroke="rgba(46,94,58,0.12)"/>';
-    svg += '<text x="' + x(v) + '" y="' + (H - 6) + '" fill="#7a7563" font-size="11" text-anchor="middle">' + fmtClock(m) + '</text>';
+    svg += '<line x1="' + x(v) + '" y1="' + PT + '" x2="' + x(v) + '" y2="' + (PT + MEMBERS.length * rowH) + '" stroke="' + CHART_GRID + '"/>';
+    svg += '<text x="' + x(v) + '" y="' + (H - 6) + '" fill="' + CHART_TEXT + '" font-size="11" text-anchor="middle">' + fmtClock(m) + '</text>';
   }
   MEMBERS.forEach((p, idx) => {
     const yTop = PT + idx * rowH + 8;
     const ss = p.sleepStart ? p.sleepStart[dayIdx] : null;
     const se = p.sleepEnd ? p.sleepEnd[dayIdx] : null;
-    const col = CHART_COLORS[p.name] || "#2e5e3a";
+    const col = CHART_COLORS[p.name] || ACCENT;
     if (ss == null || se == null) {
-      svg += '<text x="' + PL + '" y="' + (yTop + 14) + '" font-size="12"><tspan fill="' + col + '">' + p.name + '</tspan><tspan fill="#7a7563"> \u00b7 no sleep data yet</tspan></text>';
+      svg += '<text x="' + PL + '" y="' + (yTop + 14) + '" font-size="12"><tspan fill="' + col + '">' + p.name + '</tspan><tspan fill="' + CHART_TEXT + '"> \u00b7 no sleep data yet</tspan></text>';
       return;
     }
     const span = spans[idx];
     svg += '<rect x="' + x(span[0]) + '" y="' + yTop + '" width="' + (x(span[1]) - x(span[0])) + '" height="20" rx="10" fill="' + col + '" opacity="0.85"/>';
     const endX = x(span[1]);
-    svg += '<text x="' + (endX + 8) + '" y="' + (yTop + 14) + '" font-size="12"><tspan fill="' + col + '">' + p.name + '</tspan><tspan fill="#7a7563"> ' + fmtClock(ss) + ' \u2013 ' + fmtClock(se) + '</tspan></text>';
+    svg += '<text x="' + (endX + 8) + '" y="' + (yTop + 14) + '" font-size="12"><tspan fill="' + col + '">' + p.name + '</tspan><tspan fill="' + CHART_TEXT + '"> ' + fmtClock(ss) + ' \u2013 ' + fmtClock(se) + '</tspan></text>';
   });
   svg += '</svg>';
   el.innerHTML = svg;
@@ -811,17 +898,17 @@ function renderTrendChart(metric, view) {
   let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
   for (let k = 0; k <= 4; k++) {
     const v = yMin + k * (yMax - yMin) / 4;
-    svg += '<line x1="' + PL + '" y1="' + y(v) + '" x2="' + (W - PR) + '" y2="' + y(v) + '" stroke="rgba(46,94,58,0.09)"/>';
-    svg += '<text x="' + (PL - 4) + '" y="' + (y(v) + 4) + '" fill="#7a7563" font-size="11" text-anchor="end">' + (metric === "steps" ? Math.round(v).toLocaleString("en-US") : Math.round(v)) + '</text>';
+    svg += '<line x1="' + PL + '" y1="' + y(v) + '" x2="' + (W - PR) + '" y2="' + y(v) + '" stroke="' + CHART_GRID_SOFT + '"/>';
+    svg += '<text x="' + (PL - 4) + '" y="' + (y(v) + 4) + '" fill="' + CHART_TEXT + '" font-size="11" text-anchor="end">' + (metric === "steps" ? Math.round(v).toLocaleString("en-US") : Math.round(v)) + '</text>';
   }
   idxs.forEach((di, pos) => {
-    svg += '<line x1="' + x(pos) + '" y1="' + PT + '" x2="' + x(pos) + '" y2="' + (H - PB) + '" stroke="rgba(46,94,58,0.09)"/>';
-    if (view === "weekly" || pos % 5 === 0 || pos === n - 1) svg += '<text x="' + x(pos) + '" y="' + (H - 6) + '" fill="#7a7563" font-size="11" text-anchor="middle">' + DAYS[di] + '</text>';
+    svg += '<line x1="' + x(pos) + '" y1="' + PT + '" x2="' + x(pos) + '" y2="' + (H - PB) + '" stroke="' + CHART_GRID_SOFT + '"/>';
+    if (view === "weekly" || pos % 5 === 0 || pos === n - 1) svg += '<text x="' + x(pos) + '" y="' + (H - 6) + '" fill="' + CHART_TEXT + '" font-size="11" text-anchor="middle">' + DAYS[di] + '</text>';
   });
-  svg += '<line id="trend-guide" x1="' + x(0) + '" y1="' + PT + '" x2="' + x(0) + '" y2="' + (H - PB) + '" stroke="rgba(46,94,58,0.40)" stroke-dasharray="3 3" style="display:none"/>';
+  svg += '<line id="trend-guide" x1="' + x(0) + '" y1="' + PT + '" x2="' + x(0) + '" y2="' + (H - PB) + '" stroke="' + ACCENT + '" stroke-opacity="0.5" stroke-dasharray="3 3" style="display:none"/>';
   const trendLabels = [];
   PEOPLE.forEach((p) => {
-    const col = CHART_COLORS[p.name] || "#2e5e3a";
+    const col = CHART_COLORS[p.name] || ACCENT;
     let seg = [];
     let lastX = null, lastY = null;
     const flush = () => {
@@ -848,7 +935,7 @@ function renderTrendChart(metric, view) {
     trendLabels.forEach((l) => { l.ly = Math.max(12, Math.min(H - 6, l.ly)); });
   }
   trendLabels.forEach((l) => {
-    svg += '<circle cx="' + l.x + '" cy="' + l.py + '" r="4" fill="' + l.col + '" stroke="#fffaf0" stroke-width="1.5"/>';
+    svg += '<circle cx="' + l.x + '" cy="' + l.py + '" r="4" fill="' + l.col + '" stroke="' + CHART_BG + '" stroke-width="1.5"/>';
     if (l.ly !== l.py + 4) svg += '<line x1="' + (l.x + 4) + '" y1="' + l.py + '" x2="' + (l.x + 6) + '" y2="' + (l.ly - 4) + '" stroke="' + l.col + '" stroke-opacity="0.5" stroke-width="1"/>';
     svg += '<text x="' + (l.x + 6) + '" y="' + l.ly + '" fill="' + l.col + '" font-size="12">' + l.name + '</text>';
   });
@@ -857,7 +944,7 @@ function renderTrendChart(metric, view) {
   const svgEl = el.querySelector("svg");
   const tip = document.getElementById(view === "monthly" ? "trend-tooltip-monthly" : "trend-tooltip");
   if (svgEl && tip) {
-    const fmtTrend = (v) => (v == null ? "\u2014" : (metric === "steps" ? fmt(v) : String(v)));
+    const fmtTrend = (v) => (v == null ? "\u2014" : (metric === "steps" ? fmt(v) : metric === "hrv" ? showHrv(v) : String(v)));
     const scrub = (e) => {
       const rect = svgEl.getBoundingClientRect();
       const svgX = (e.clientX - rect.left) / rect.width * W;
@@ -867,7 +954,7 @@ function renderTrendChart(metric, view) {
       const guide = svgEl.querySelector("#trend-guide");
       if (guide) { guide.setAttribute("x1", x(pos)); guide.setAttribute("x2", x(pos)); guide.style.display = "block"; }
       tip.innerHTML = "<b>" + DAYS[di] + "</b> &nbsp; " + PEOPLE.map((p) => {
-        const col = CHART_COLORS[p.name] || "#2e5e3a";
+        const col = CHART_COLORS[p.name] || ACCENT;
         return '<span style="color:' + col + '">\u25cf</span> ' + p.name + ' ' + fmtTrend(cfg.get(p, di));
       }).join(" &nbsp; ");
     };
@@ -911,8 +998,8 @@ function renderDaily(dayIdx) {
     valHtml: ringHtml(p.recovery[dayIdx], 100, recoveryColor, show(p.recovery[dayIdx])),
     delta: deltaHtml(p.recovery[dayIdx], p.recovery[dayIdx - 1], deltaLabel, fmtDiff),
     panelHtml: recoveryPanel(p, dayIdx),
-    subline: isToday ? p.hrvVsOwnToday : p.hrvVsOwnYesterday
-  })));
+    subline: roundHrvText(isToday ? p.hrvVsOwnToday : p.hrvVsOwnYesterday)
+  })), { topN: 3 });
 
   renderBoard(box, "Sleep", byVal("sleep", true).map((p) => ({
     person: p,
@@ -1065,22 +1152,22 @@ function renderSeason() {
     const ys = (p) => padT + (1 - p / 12) * plotH;
     let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
     [0, 6, 12].forEach((g) => {
-      svg += '<line x1="' + padL + '" y1="' + ys(g) + '" x2="' + (W - padR) + '" y2="' + ys(g) + '" stroke="rgba(46,94,58,0.16)" stroke-width="1"/>';
-      svg += '<text x="' + (padL - 6) + '" y="' + (ys(g) + 4) + '" fill="#7a7563" font-size="11" text-anchor="end">' + g + '</text>';
+      svg += '<line x1="' + padL + '" y1="' + ys(g) + '" x2="' + (W - padR) + '" y2="' + ys(g) + '" stroke="' + RING_TRACK + '" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 6) + '" y="' + (ys(g) + 4) + '" fill="' + CHART_TEXT + '" font-size="11" text-anchor="end">' + g + '</text>';
     });
     MEMBERS.forEach((p) => {
       const pts = weeks.map((w, i) => xs[i] + "," + ys(w.points[p.name] || 0)).join(" ");
-      const color = CHART_COLORS[p.name] || "#2e5e3a";
+      const color = CHART_COLORS[p.name] || ACCENT;
       svg += '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
       weeks.forEach((w, i) => {
         svg += '<circle cx="' + xs[i] + '" cy="' + ys(w.points[p.name] || 0) + '" r="3.5" fill="' + color + '"/>';
       });
     });
     weeks.forEach((w, i) => {
-      svg += '<text x="' + xs[i] + '" y="' + (H - 8) + '" fill="#7a7563" font-size="11" text-anchor="middle">' + seasonWeekLabel(w.start) + '</text>';
+      svg += '<text x="' + xs[i] + '" y="' + (H - 8) + '" fill="' + CHART_TEXT + '" font-size="11" text-anchor="middle">' + seasonWeekLabel(w.start) + '</text>';
     });
     svg += '</svg>';
-    html += '<div class="delta" style="margin-bottom:8px">' + MEMBERS.map((p) => '<span style="color:' + (CHART_COLORS[p.name] || "#2e5e3a") + '">&#9679;</span> ' + p.name).join(" &nbsp; ") + '</div>';
+    html += '<div class="delta" style="margin-bottom:8px">' + MEMBERS.map((p) => '<span style="color:' + (CHART_COLORS[p.name] || ACCENT) + '">&#9679;</span> ' + p.name).join(" &nbsp; ") + '</div>';
     html += svg;
   }
   html += '</div>';
@@ -1154,7 +1241,7 @@ function renderVersus() {
     const max = m.max || Math.max(r.av, r.bv);
     const row = (person, v, isWin) => {
       const w = (v == null || !max) ? 0 : v / max * 100;
-      return '<div class="race-row">' + avatarHtml(person.name) + '<span class="race-name' + (isWin ? ' vs-win' : '') + '">' + person.name + '</span><div class="race-track"><div class="race-fill" style="width:' + w + '%;background:' + (CHART_COLORS[person.name] || "#2e5e3a") + '"></div></div><span class="race-pts' + (isWin ? ' vs-win' : '') + '">' + (v == null ? "—" : m.fmt(v)) + '</span></div>';
+      return '<div class="race-row">' + avatarHtml(person.name) + '<span class="race-name' + (isWin ? ' vs-win' : '') + '">' + person.name + '</span><div class="race-track"><div class="race-fill" style="width:' + w + '%;background:' + (CHART_COLORS[person.name] || ACCENT) + '"></div></div><span class="race-pts' + (isWin ? ' vs-win' : '') + '">' + (v == null ? "—" : m.fmt(v)) + '</span></div>';
     };
     html += '<div class="board"><h2>' + m.label + '</h2><div class="points-race">'
       + row(p1, r.av, r.av > r.bv) + row(p2, r.bv, r.bv > r.av) + '</div>'
@@ -1205,7 +1292,7 @@ function renderWeekly() {
     person: p,
     valHtml: ringHtml(p.weekly.avgRecovery, 100, recoveryColor, p.weekly.avgRecovery),
     panelHtml: weeklyRecoveryPanel(p)
-  })));
+  })), { topN: 3 });
 
   renderBoard(box, "Avg sleep", byWeekly("avgSleep", true).map((p) => ({
     person: p,
@@ -1261,7 +1348,7 @@ function renderMonthly() {
     person: p,
     valHtml: ringHtml(p.monthly.avgRecovery, 100, recoveryColor, p.monthly.avgRecovery),
     panelHtml: monthlyRecoveryPanel(p)
-  })));
+  })), { topN: 3 });
 
   renderBoard(box, "Avg sleep", byMonthly("avgSleep", true).map((p) => ({
     person: p,
@@ -1301,11 +1388,9 @@ function renderMonthly() {
     + '<div class="summary-row"><span class="summary-label">Overall</span><span class="summary-leader">' + overallLeaders.join(" & ") + " " + topPts + "/12</span></div>";
 }
 
-document.getElementById("day-yesterday").innerHTML = "Yesterday &middot; " + DAYS[PREV];
-document.getElementById("day-today").innerHTML = "Today &middot; " + DAYS[LAST];
 document.getElementById("info-daily-weekly").innerHTML = "<b>Tabs:</b> Daily = today (partial) or yesterday (last full day). Weekly = this week (Mon&ndash;Sun). Monthly = last 30 days. Lifetime = Monday&ndash;Sunday week wins since Oct 26, 2026. Versus = pick two people and compare them.";
 if (META.live) {
-  document.getElementById("sub-line").textContent = DAYS[LAST] + ", " + META.endDate.slice(0, 4) + " · Updated " + META.updatedTimePT;
+  document.getElementById("sub-line").textContent = DAYS[LAST] + ", " + META.endDate.slice(0, 4);
   document.getElementById("info-data").innerHTML = "<b>Data:</b> Garmin Personal API + Whoop + Ella&rsquo;s Apple Health steps. Refreshes every 30 minutes.";
 }
 const peopleStrip = document.createElement("div");
@@ -1359,7 +1444,29 @@ function overallScores(view, dayIdx) {
   return MEMBERS.map((p) => ({ person: p, points: points[p.name] })).sort((a, b) => b.points - a.points);
 }
 function renderPeopleStrip(view, dayIdx) {
+  // Date + How-it-works live in the heading row; detach them before
+  // the wipe so re-renders move the same nodes (listeners intact)
+  // instead of destroying them.
+  const preservedMeta = ["sub-line", "info-btn"]
+    .map((id) => document.getElementById(id)).filter(Boolean);
+  preservedMeta.forEach((n) => n.remove());
   peopleStrip.innerHTML = "";
+  const pointsHeading = document.createElement("h2");
+  pointsHeading.className = "points-heading";
+  pointsHeading.textContent =
+    view === "weekly" ? "This week's points" :
+    view === "monthly" ? "Last 30 days' points" :
+    view === "season" ? "Lifetime points" :
+    view === "versus" ? "Head-to-head points" :
+    dayIdx === LAST ? "Today's points" : "Yesterday's points";
+  const pointsHeadRow = document.createElement("div");
+  pointsHeadRow.className = "points-head-row";
+  pointsHeadRow.appendChild(pointsHeading);
+  const pointsMeta = document.createElement("div");
+  pointsMeta.className = "points-meta";
+  preservedMeta.forEach((n) => { n.hidden = false; pointsMeta.appendChild(n); });
+  pointsHeadRow.appendChild(pointsMeta);
+  peopleStrip.appendChild(pointsHeadRow);
     const scored = overallScores(view, dayIdx);
    let lastPoints = null;
    let lastRank = 0;
@@ -1377,12 +1484,12 @@ function renderPeopleStrip(view, dayIdx) {
   race.className = "points-race";
   race.innerHTML = ranked.map((entry) => {
     const isLeader = vsLeader && entry.rank === 1;
-    return '<div class="race-row"><span class="race-rank">' + entry.rank + '</span>' + avatarHtml(entry.person.name) + '<span class="race-name' + (isLeader ? ' vs-win' : '') + '">' + entry.person.name + '</span><div class="race-track"><div class="race-fill" style="width:' + (maxPts ? entry.points / maxPts * 100 : 0) + '%;background:' + (CHART_COLORS[entry.person.name] || "#2e5e3a") + '"></div></div><span class="race-pts' + (isLeader ? ' vs-win' : '') + '">' + (isSeason ? entry.points + " pts" : isVersus ? entry.points + "/4" : entry.points + "/12") + '</span></div>';
+    return '<div class="race-row"><span class="race-rank">' + entry.rank + '</span>' + avatarHtml(entry.person.name, entry.rank === 1) + '<span class="race-name' + (isLeader ? ' vs-win' : '') + '">' + entry.person.name + '</span><div class="race-track"><div class="race-fill" style="width:' + (maxPts ? entry.points / maxPts * 100 : 0) + '%;background:' + ACCENT + '"></div></div><span class="race-pts' + (isLeader ? ' vs-win' : '') + '">' + (isSeason ? entry.points + " pts" : isVersus ? entry.points + "/4" : entry.points + "/12") + '</span></div>';
   }).join("")
   // True guest (Ella) gets a row in the top strip too, so she has a
   // profile-pic slot like everyone else, but no rank, bar, or points.
   + (isVersus ? "" : PEOPLE.filter((p) => p.guest).map((p) =>
-    '<div class="race-row"><span class="race-rank">—</span>' + avatarHtml(p.name) + '<span class="race-name">' + p.name + '</span><div class="race-track"></div><span class="race-pts">guest</span></div>'
+    '<div class="race-row"><span class="race-rank">—</span>' + avatarHtml(p.name) + '<span class="race-name">' + p.name + '</span><div class="race-track"></div><span class="race-pts">guest &middot; not scored</span></div>'
   ).join(""));
   peopleStrip.appendChild(race);
 }
@@ -1558,14 +1665,20 @@ countUpVals();
 document.getElementById("day-yesterday").addEventListener("click", () => {
   currentDay = PREV;
   document.getElementById("day-yesterday").classList.add("active");
+  document.getElementById("day-yesterday").setAttribute("aria-pressed", "true");
   document.getElementById("day-today").classList.remove("active");
+  document.getElementById("day-today").setAttribute("aria-pressed", "false");
+  if (META.live) document.getElementById("sub-line").textContent = DAYS[currentDay] + ", " + META.endDate.slice(0, 4);
   renderDaily(currentDay);
   renderPeopleStrip("daily", currentDay);
 });
 document.getElementById("day-today").addEventListener("click", () => {
   currentDay = LAST;
   document.getElementById("day-today").classList.add("active");
+  document.getElementById("day-today").setAttribute("aria-pressed", "true");
   document.getElementById("day-yesterday").classList.remove("active");
+  document.getElementById("day-yesterday").setAttribute("aria-pressed", "false");
+  if (META.live) document.getElementById("sub-line").textContent = DAYS[currentDay] + ", " + META.endDate.slice(0, 4);
   renderDaily(currentDay);
   renderPeopleStrip("daily", currentDay);
 });
@@ -1576,6 +1689,7 @@ function tabFromHash() {
   return TABS.includes(h) ? h : "daily";
 }
 function setTab(view, push) {
+  collapseShowAllBoards();
   TABS.forEach((v) => {
     document.getElementById("tab-" + v).classList.toggle("active", v === view);
     document.getElementById("tab-" + v).setAttribute("aria-selected", v === view ? "true" : "false");
@@ -1588,8 +1702,8 @@ function setTab(view, push) {
     else if (view === "weekly") label = currentWeekLabel();
     else if (view === "monthly") label = "Last 30 days";
     else if (view === "versus") label = "Head-to-head";
-    else label = DAYS[LAST] + ", " + META.endDate.slice(0, 4);
-    document.getElementById("sub-line").textContent = label + " · Updated " + META.updatedTimePT;
+    else label = DAYS[currentDay] + ", " + META.endDate.slice(0, 4);
+    document.getElementById("sub-line").textContent = label;
   }
   renderPeopleStrip(view, currentDay);
   if (push) history.pushState(null, "", "#" + view);
@@ -1601,6 +1715,64 @@ document.getElementById("tab-season").addEventListener("click", () => setTab("se
 document.getElementById("tab-versus").addEventListener("click", () => setTab("versus", true));
 window.addEventListener("hashchange", () => setTab(tabFromHash(), false));
 setTab(tabFromHash(), false);
+
+// Manual sun/moon theme toggle. First visit follows the system setting
+// (head script); a manual choice is saved and wins on return visits.
+// Switching re-renders the boards/charts/strip in place with the new
+// theme's colours — no reload, so no flash and tab/day/metric state
+// is kept. (Expanded board rows collapse on re-render.)
+function syncThemeToggle() {
+  const t = document.documentElement.getAttribute("data-theme");
+  const btn = document.getElementById("theme-toggle-btn");
+  if (btn) {
+    const label = t === "dark" ? "Switch to light mode" : "Switch to dark mode";
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+  }
+}
+function applyTheme(theme, save) {
+  document.documentElement.setAttribute("data-theme", theme);
+  if (save) { try { localStorage.setItem("descendants-theme", theme); } catch (e) {} }
+  const meta = document.getElementById("theme-color");
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#111214" : "#fbfbfa");
+  setThemeColors();
+  syncThemeToggle();
+  renderDaily(currentDay);
+  renderWeekly();
+  renderMonthly();
+  renderSeason();
+  renderVersus();
+  // Right Now labels: recolour in place instead of re-rendering the
+  // sprites (which would reload/flicker them).
+  document.querySelectorAll("#label-row .label").forEach((label, i) => {
+    const color = CHART_COLORS[PEOPLE[i].name] || "#888";
+    const dot = label.querySelector(".dot");
+    if (dot) dot.style.background = color;
+    const fill = label.querySelector(".battfill");
+    if (fill) fill.style.background = color;
+  });
+  document.querySelectorAll(".sprite-fallback span").forEach((span) => {
+    const col = span.closest(".col");
+    const idx = col ? Array.prototype.indexOf.call(col.parentNode.children, col) : -1;
+    if (idx >= 0 && PEOPLE[idx]) span.style.color = CHART_COLORS[PEOPLE[idx].name] || "#888";
+  });
+  const activeTab = document.querySelector(".toggle button.active");
+  renderPeopleStrip(activeTab ? activeTab.id.replace("tab-", "") : "daily", currentDay);
+}
+document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+  const t = document.documentElement.getAttribute("data-theme");
+  applyTheme(t === "dark" ? "light" : "dark", true);
+});
+syncThemeToggle();
+// No saved choice yet: keep following the system if it changes live.
+const SYSTEM_DARK = window.matchMedia("(prefers-color-scheme: dark)");
+if (SYSTEM_DARK.addEventListener) {
+  SYSTEM_DARK.addEventListener("change", (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem("descendants-theme"); } catch (err) {}
+    if (saved !== "dark" && saved !== "light") applyTheme(e.matches ? "dark" : "light", false);
+  });
+}
 const infoBackdrop = document.getElementById("info-backdrop");
 const infoBtn = document.getElementById("info-btn");
 function openInfo() {
@@ -1649,7 +1821,7 @@ function a2hsMaybeShow() {
   if (a2hsShown || a2hsIsDismissed()) return;
   if (navigator.standalone || window.matchMedia("(display-mode: standalone)").matches) return;
   if (a2hsIsIOS) {
-    const shareSvg = '<svg class="a2hs-share" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e5e3a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/></svg>';
+    const shareSvg = '<svg class="a2hs-share" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=ACCENT stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/></svg>';
     a2hsShow('<span class="a2hs-text">Add to Home Screen: tap ' + shareSvg + ' Share, then Add to Home Screen.</span>');
   } else if (a2hsIsAndroid && a2hsDeferredPrompt) {
     const card = a2hsShow('<span class="a2hs-text">Add this leaderboard to your home screen.</span><button class="a2hs-install">Install</button>');
@@ -1681,6 +1853,58 @@ else window.addEventListener("load", a2hsStart);
     if (!B || !Array.isArray(B.people) || !B.people.length) return;
     var last = (B.days ? B.days.length : 0) - 1;
     if (last < 0) return;
+    // Header: update time in small text, plus one dynamic line from
+    // today's overall points. Reuses the board's own overallScores()
+    // (members only, Ella excluded) so the line always matches the
+    // Daily points strip below, whatever tab the page loaded on.
+    if (B.meta && B.meta.updatedTimePT) {
+      var upd = document.getElementById("hero-updated");
+      if (upd) { upd.textContent = "Updated " + B.meta.updatedTimePT; upd.hidden = false; }
+    }
+    try {
+      var scored = overallScores("daily", last);
+      if (scored && scored.length > 1) {
+        var names = function (list) {
+          var n = list.map(function (e) { return e.person.name; });
+          if (n.length === 1) return n[0];
+          return n.slice(0, -1).join(", ") + " and " + n[n.length - 1];
+        };
+        var pts = function (n) { return n === 1 ? "1 point" : n + " points"; };
+        var top = scored[0].points, bottom = scored[scored.length - 1].points;
+        var leaders = scored.filter(function (e) { return e.points === top; });
+        var lasters = scored.filter(function (e) { return e.points === bottom; });
+        var line;
+        var gap = top - bottom;
+        if (top === bottom) {
+          line = top === 0
+            ? "Nobody has a point today. Impressive, in its own way."
+            : "Everyone is tied on " + pts(top) + " today. Nobody is winning, technically.";
+        } else {
+          var first = leaders.length > 1
+            ? names(leaders) + " are tied for first today with " + pts(top) + "."
+            : names(leaders) + " leads today with " + pts(top) + ".";
+          var lastPart;
+          if (bottom === 0) {
+            lastPart = names(lasters) + (lasters.length > 1 ? " have" : " has")
+              + " no points today, which is one way to do it.";
+          } else if (gap >= 6) {
+            lastPart = names(lasters) + (lasters.length > 1 ? " have " : " has ")
+              + pts(bottom) + ", which is technically participating.";
+          } else if (gap >= 3) {
+            lastPart = names(lasters) + (lasters.length > 1
+              ? " are tied for last with " : " is last with ")
+              + pts(bottom) + ", in case anyone was wondering.";
+          } else {
+            lastPart = names(lasters) + (lasters.length > 1
+              ? " are tied for last with " : " is last with ")
+              + pts(bottom) + ", " + pts(gap) + " behind first, so no need to panic yet.";
+          }
+          line = first + " " + lastPart;
+        }
+        var dyn = document.getElementById("hero-dynamic");
+        if (dyn && line) { dyn.textContent = line; dyn.hidden = false; }
+      }
+    } catch (e2) { /* line stays hidden; board unaffected */ }
     var fmtN = function (n) { return Math.round(n).toLocaleString("en-US"); };
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function countUp(el, target) {
@@ -1694,29 +1918,58 @@ else window.addEventListener("load", a2hsStart);
       };
       window.requestAnimationFrame(step);
     }
-    var weekSteps = 0, haveWeek = false, topRec = null, topSleep = null;
+    // Metric toggle: the number under each person in the tree is
+    // today's value for the selected metric, formatted as the Daily
+    // boards format it. Strain today is p.strainToday (the board's
+    // in-progress figure, shown with a ~), not p.strain[last].
+    // Missing is "\u2014", never zero. The leader(s) for the metric
+    // are highlighted among the five members only: guests are not
+    // scored, so Ella is never highlighted even when her steps are
+    // the highest number in the tree.
+    var METRICS = {
+      steps:    { get: function (p) { return p.steps ? p.steps[last] : null; },
+                  fmt: function (v) { return fmtN(v); } },
+      sleep:    { get: function (p) { return p.sleep ? p.sleep[last] : null; },
+                  fmt: function (v) { return String(Math.round(v)); } },
+      recovery: { get: function (p) { return p.recovery ? p.recovery[last] : null; },
+                  fmt: function (v) { return String(Math.round(v)); } },
+      strain:   { get: function (p) { return p.strainToday; },
+                  fmt: function (v) { return "~" + v; } }
+    };
+    function showMetric(key) {
+      var m = METRICS[key];
+      if (!m) return;
+      var best = null;
+      B.people.forEach(function (p) {
+        if (p.guest) return;
+        var v = m.get(p);
+        if (v != null && (best === null || v > best)) best = v;
+      });
+      B.people.forEach(function (p) {
+        var slot = document.querySelector('[data-hero-person="' + p.name + '"]');
+        if (!slot) return;
+        var v = m.get(p);
+        slot.textContent = v == null ? "\u2014" : m.fmt(v);
+        var person = slot.closest(".tree-person");
+        if (person) person.classList.toggle("leader", !p.guest && v != null && v === best);
+      });
+      document.querySelectorAll(".metric-toggle button").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.dataset.metric === key ? "true" : "false");
+      });
+    }
+    document.querySelectorAll(".metric-toggle button").forEach(function (btn) {
+      btn.addEventListener("click", function () { showMetric(btn.dataset.metric); });
+    });
+    showMetric("steps");
+    var weekSteps = 0, haveWeek = false;
     B.people.forEach(function (p) {
       if (p.weekly && p.weekly.steps != null) { weekSteps += p.weekly.steps; haveWeek = true; }
-      if (!p.guest && p.recovery && p.recovery[last] != null &&
-          (!topRec || p.recovery[last] > topRec.v)) topRec = { v: p.recovery[last], name: p.name };
-      if (!p.guest && p.sleep && p.sleep[last] != null &&
-          (!topSleep || p.sleep[last] > topSleep.v)) topSleep = { v: p.sleep[last], name: p.name };
-      var slot = document.querySelector('[data-hero-steps="' + p.name + '"]');
-      if (slot && p.steps && p.steps[last] != null) slot.textContent = fmtN(p.steps[last]) + " steps";
     });
-    if (!haveWeek && !topRec && !topSleep) return;
+    if (!haveWeek) return;
     var strip = document.getElementById("hero-stats");
     if (!strip) return;
     strip.hidden = false;
-    if (haveWeek) countUp(document.getElementById("hs-steps"), weekSteps);
-    if (topRec) {
-      countUp(document.getElementById("hs-recovery"), topRec.v);
-      document.getElementById("hs-recovery-who").textContent = topRec.name;
-    }
-    if (topSleep) {
-      countUp(document.getElementById("hs-sleep"), topSleep.v);
-      document.getElementById("hs-sleep-who").textContent = topSleep.name;
-    }
+    countUp(document.getElementById("hs-steps"), weekSteps);
   } catch (e) { /* hero is decorative; never break the board */ }
 })();
 </script>

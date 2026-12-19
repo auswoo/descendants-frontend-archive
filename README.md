@@ -1,10 +1,11 @@
 # Descendants of the Great Great Grandma
 
-ok who's actually winning
+Leaderboard
 
-A cream-editorial, family-tree front-end for the Descendants leaderboard —
-recovery, sleep, steps and strain for Austin, Jordan, Ethan, Jadon, Jacob
-and Ella (steps guest), ranked across Daily / Weekly / Monthly /
+A plain, editorial family-tree front-end for the Descendants leaderboard —
+recovery, sleep, steps and strain for Austin, Jacob and Ella (siblings;
+Ella is the steps guest), their cousin Ethan, and their uncles Jadon and
+Jordan, ranked across Daily / Weekly / Monthly /
 Lifetime / Versus, with heart-rate, Body Battery ("Right Now") and
 sleep-schedule charts.
 
@@ -28,15 +29,25 @@ because a second updater would rotate the Whoop refresh tokens the
 original depends on.
 
 The board logic in `index.html` is the original board's logic, unchanged
-apart from the data/asset URLs, a handful of chart colour literals
-adjusted for the cream background, and an added hero (family tree +
-live hero stats read from `BOARD_DATA`).
+apart from the data/asset URLs, chart colour literals adjusted for
+the light/dark backgrounds, and an added hero (family tree with a
+Steps / Sleep / Recovery / Strain toggle, the family steps total and
+a one-line standings summary read from `BOARD_DATA`).
+The theme defaults to the phone's system setting
+(`prefers-color-scheme`) on a first visit — off-white in light mode,
+near-black in dark mode, same layout and typography either way —
+with a manual sun/moon toggle button in the header. A manual choice is
+saved in `localStorage` (`descendants-theme`) and wins over the
+system setting on return visits; it is applied before first paint,
+so there is no flash of the wrong theme.
 
 ## Files
 
 - `index.html` — the whole site (markup, theme, board logic, hero)
-- `manifest.webmanifest` — add-to-home-screen metadata (cream theme;
-  icons served from the original board)
+- `manifest.webmanifest` — add-to-home-screen metadata (light colours;
+  a manifest cannot switch themes, so the page's `theme-color` meta
+  tag is updated by script to match the selected theme. Icons are
+  served from the original board)
 - `icon.png` — touch icon
 
 ## Running locally
