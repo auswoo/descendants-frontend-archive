@@ -220,6 +220,7 @@ html[data-theme="dark"] .theme-icon-btn .icon-moon{display:none}
 .tree-person.leader .tree-name{color:var(--accent);font-weight:700;text-decoration:none}
 .tree-person.leader .tree-value{color:var(--accent);font-weight:700;text-decoration:none}
 .tree-person.leader .tree-photo{border:2px solid var(--accent)}
+.tree-person.dimmed{opacity:.38}
 .tree-guest{display:block;width:max-content;max-width:none;margin:1px 0 0 50%;transform:translateX(-50%);
   white-space:nowrap;font-size:12px;font-weight:500;color:var(--muted)}
 
@@ -2212,96 +2213,276 @@ else window.addEventListener("load", a2hsStart);
       };
       window.requestAnimationFrame(step);
     }
-    // Big weekly stat follows the metric toggle. Steps is the family
-    // total (all six, Ella included); sleep/recovery/strain are the
-    // mean of the five members' weekly averages (Ella has no such
-    // data; nulls skipped, never zero). p.weekly here is the
-    // calendar-week aggregate the main script recomputed for the
-    // Weekly tab, so the hero always matches that tab.
-    function memberMean(field) {
-      var sum = 0, n = 0;
-      B.people.forEach(function (p) {
-        if (p.guest || !p.weekly || p.weekly[field] == null) return;
-        sum += p.weekly[field]; n += 1;
-      });
-      return n ? sum / n : null;
-    }
-    var weekSteps = 0, haveWeek = false;
-    B.people.forEach(function (p) {
-      if (p.weekly && p.weekly.steps != null) { weekSteps += p.weekly.steps; haveWeek = true; }
-    });
-    var BIG_STATS = {
-      steps:    { label: "Family steps this week",
-                  value: haveWeek ? weekSteps : null, fmt: fmtN },
-      sleep:    { label: "Average sleep this week",
-                  value: memberMean("avgSleep"),
-                  fmt: function (v) { return String(Math.round(v)); } },
-      recovery: { label: "Average recovery this week",
-                  value: memberMean("avgRecovery"),
-                  fmt: function (v) { return String(Math.round(v)); } },
-      strain:   { label: "Average strain this week",
-                  value: memberMean("avgStrain"),
-                  fmt: function (v) { return v.toFixed(1); } }
-    };
+    // Period-aware hero: tree numbers, leader highlight and the big
+    // stat all follow BOTH the metric toggle (Steps/Sleep/Recovery/
+    // Strain) and the period tab (Daily/Weekly/Monthly/Lifetime/
+    // Versus), reading the active tab/day/Versus state from the DOM
+    // so this script never owns a second copy of that state.
+    //
+    // Daily    today (or yesterday when that day is selected); strain
+    //          is the board's in-progress strainToday/strainYesterday.
+    // Weekly   calendar-week aggregates in p.weekly (recomputed by
+    //          the main script for the Weekly tab).
+    // Monthly  last-30-days aggregates in p.monthly.
+    // Lifetime weeks won in the selected category from SEASON_DATA;
+    //          Ella has none and shows a dash.
+    // Versus   the same last-7/30-day aggregates versusScore()
+    //          compares, for the two selected people only; the other
+    //          four are dimmed and show a dash.
+    //
+    // Steps totals include Ella; sleep/recovery/strain averages are
+    // the mean of the five members (Ella has no such data). Missing
+    // values are skipped, never treated as zero.
     var strip = document.getElementById("hero-stats");
     var hsLabel = document.getElementById("hs-label");
     var hsValue = document.getElementById("hs-steps");
-    var haveBigStat = Object.keys(BIG_STATS).some(function (k) {
-      return BIG_STATS[k].value != null;
-    });
-    if (strip && haveBigStat) strip.hidden = false;
-    function showBigStat(key) {
-      var s = BIG_STATS[key];
-      if (!s || !strip || !haveBigStat) return;
-      if (hsLabel) hsLabel.textContent = s.label;
-      if (!hsValue) return;
-      if (s.value == null) { countToken += 1; hsValue.textContent = "\u2014"; return; }
-      countUp(hsValue, s.value, s.fmt);
-    }
-    // Metric toggle: the number under each person in the tree is
-    // today's value for the selected metric, formatted as the Daily
-    // boards format it. Strain today is p.strainToday (the board's
-    // in-progress figure, shown with a ~), not p.strain[last].
-    // Missing is "\u2014", never zero. The leader(s) for the metric
-    // are highlighted among all six people in the tree, Ella the
-    // guest included: in the tree she is scored for the highlight
-    // (her steps can lead), even though she earns no overall points
-    // in the points strip below.
-    var METRICS = {
-      steps:    { get: function (p) { return p.steps ? p.steps[last] : null; },
-                  fmt: function (v) { return fmtN(v); } },
-      sleep:    { get: function (p) { return p.sleep ? p.sleep[last] : null; },
-                  fmt: function (v) { return String(Math.round(v)); } },
-      recovery: { get: function (p) { return p.recovery ? p.recovery[last] : null; },
-                  fmt: function (v) { return String(Math.round(v)); } },
-      strain:   { get: function (p) { return p.strainToday; },
-                  fmt: function (v) { return "~" + v; } }
+    var currentMetric = "steps";
+    var AGG_FIELD = {
+      steps: "steps", sleep: "avgSleep",
+      recovery: "avgRecovery", strain: "avgStrain"
     };
-    function showMetric(key) {
-      var m = METRICS[key];
-      if (!m) return;
+    var METRIC_NOUN = {
+      steps: "steps", sleep: "sleep",
+      recovery: "recovery", strain: "strain"
+    };
+
+    function activePeriod() {
+      var btn = document.querySelector(".toggle button.active");
+      return btn ? btn.id.replace("tab-", "") : "daily";
+    }
+    function yesterdaySelected() {
+      var btn = document.getElementById("day-yesterday");
+      return !!(btn && btn.classList.contains("active"));
+    }
+    function meanOf(values) {
+      var sum = 0, n = 0;
+      values.forEach(function (v) {
+        if (v == null) return;
+        sum += v; n += 1;
+      });
+      return n ? sum / n : null;
+    }
+    function totalOf(values) {
+      var sum = 0, n = 0;
+      values.forEach(function (v) {
+        if (v == null) return;
+        sum += v; n += 1;
+      });
+      return n ? sum : null;
+    }
+    function fmtWhole(v) { return String(Math.round(v)); }
+    function fmtOne(v) { return v.toFixed(1); }
+    function fmtBig(metric, v) {
+      if (metric === "steps") return fmtN(v);
+      if (metric === "strain") return fmtOne(v);
+      return fmtWhole(v);
+    }
+    function fmtTree(metric, period, v) {
+      if (period === "season") return fmtWhole(v) + (Math.round(v) === 1 ? " win" : " wins");
+      if (metric === "steps") return fmtN(v);
+      if (metric === "strain") {
+        return period === "daily" ? "~" + v : fmtOne(v);
+      }
+      return fmtWhole(v);
+    }
+
+    // Lifetime tallies from the same SEASON_DATA the Lifetime tab and
+    // person detail use: category weeks won per member, plus total
+    // lifetime points per member for the big stat.
+    var seasonWeeks = (window.SEASON_DATA && window.SEASON_DATA.weeks) || [];
+    var lifetimeWins = {};
+    var lifetimePoints = {};
+    B.people.forEach(function (p) {
+      lifetimeWins[p.name] = { steps: 0, sleep: 0, recovery: 0, strain: 0 };
+      lifetimePoints[p.name] = 0;
+    });
+    seasonWeeks.forEach(function (wk) {
+      Object.keys(lifetimeWins).forEach(function (name) {
+        ["steps", "sleep", "recovery", "strain"].forEach(function (cat) {
+          if (wk.winners && (wk.winners[cat] || []).indexOf(name) >= 0) {
+            lifetimeWins[name][cat] += 1;
+          }
+        });
+        lifetimePoints[name] += (wk.points || {})[name] || 0;
+      });
+    });
+
+    function versusState() {
+      if (typeof versusScore !== "function") return null;
+      try { return versusScore(); } catch (e) { return null; }
+    }
+    function versusDays() {
+      var btn = document.querySelector("#vs-window button.active");
+      var days = btn ? parseInt(btn.dataset.days, 10) : 30;
+      return days === 7 ? 7 : 30;
+    }
+
+    function personValue(p, metric, period, vs) {
+      if (period === "daily") {
+        var idx = yesterdaySelected() ? last - 1 : last;
+        if (idx < 0) return null;
+        if (metric === "strain") {
+          return idx === last ? p.strainToday : p.strainYesterday;
+        }
+        return p[metric] ? p[metric][idx] : null;
+      }
+      if (period === "weekly" || period === "monthly") {
+        var agg = period === "weekly" ? p.weekly : p.monthly;
+        return agg ? agg[AGG_FIELD[metric]] : null;
+      }
+      if (period === "season") {
+        if (p.guest || !seasonWeeks.length) return null;
+        return lifetimeWins[p.name] ? lifetimeWins[p.name][metric] : null;
+      }
+      if (period === "versus") {
+        if (!vs) return null;
+        var result = null;
+        vs.results.forEach(function (r) { if (r.m.key === metric) result = r; });
+        if (!result) return null;
+        if (p.name === vs.p1.name) return result.av;
+        if (p.name === vs.p2.name) return result.bv;
+        return null;
+      }
+      return null;
+    }
+
+    function bigStat(metric, period, vs) {
+      var noun = METRIC_NOUN[metric];
+      if (period === "season") {
+        // The leader's lifetime-points tally: a family total would
+        // be an arbitrary sum, the leader's number is the one the
+        // Lifetime points strip is ranked by.
+        if (!seasonWeeks.length) return { label: "Most lifetime points", value: null };
+        var bestPts = null;
+        B.people.forEach(function (p) {
+          if (p.guest) return;
+          var pts = lifetimePoints[p.name] || 0;
+          if (bestPts === null || pts > bestPts) bestPts = pts;
+        });
+        var leaders = B.people.filter(function (p) {
+          return !p.guest && (lifetimePoints[p.name] || 0) === bestPts;
+        }).map(function (p) { return p.name; });
+        return {
+          label: "Most lifetime points" + (leaders.length ? " \u00b7 " + leaders.join(" and ") : ""),
+          value: bestPts
+        };
+      }
+      if (period === "versus") {
+        var days = versusDays();
+        if (!vs) return { label: "Head-to-head " + noun + ", last " + days + " days", value: null };
+        var a = personValue(vs.p1, metric, period, vs);
+        var b = personValue(vs.p2, metric, period, vs);
+        if (a == null && b == null) {
+          return { label: "Head-to-head " + noun + ", last " + days + " days", value: null };
+        }
+        if (a != null && b != null && a === b) {
+          return { label: "Tied on " + noun + ", last " + days + " days", value: a };
+        }
+        var leader = (b == null || (a != null && a > b)) ? vs.p1 : vs.p2;
+        return {
+          label: leader.name + " leads " + noun + ", last " + days + " days",
+          value: leader === vs.p1 ? a : b
+        };
+      }
+      var when;
+      if (period === "daily") {
+        when = yesterdaySelected() ? "yesterday" : "today";
+      } else if (period === "weekly") {
+        when = "this week";
+      } else {
+        when = "last 30 days";
+      }
+      var values = B.people.map(function (p) { return personValue(p, metric, period, vs); });
+      if (metric === "steps") {
+        return {
+          label: period === "monthly" ? "Family steps, last 30 days"
+            : "Family steps " + when,
+          value: totalOf(values)
+        };
+      }
+      var memberValues = B.people.filter(function (p) { return !p.guest; })
+        .map(function (p) { return personValue(p, metric, period, vs); });
+      var label;
+      if (period === "daily" && metric === "sleep" && !yesterdaySelected()) {
+        label = "Average sleep last night";
+      } else if (period === "monthly") {
+        label = "Average " + noun + ", last 30 days";
+      } else {
+        label = "Average " + noun + " " + when;
+      }
+      return { label: label, value: meanOf(memberValues) };
+    }
+
+    function renderHero() {
+      var period = activePeriod();
+      var metric = currentMetric;
+      var vs = period === "versus" ? versusState() : null;
+      var selected = vs ? [vs.p1.name, vs.p2.name] : null;
+
       var best = null;
       B.people.forEach(function (p) {
-        var v = m.get(p);
+        if (selected && selected.indexOf(p.name) < 0) return;
+        var v = personValue(p, metric, period, vs);
         if (v != null && (best === null || v > best)) best = v;
       });
+      // Nobody highlighted for a lifetime category nobody has won yet.
+      if (period === "season" && best === 0) best = null;
+
       B.people.forEach(function (p) {
         var slot = document.querySelector('[data-hero-person="' + p.name + '"]');
         if (!slot) return;
-        var v = m.get(p);
-        slot.textContent = v == null ? "\u2014" : m.fmt(v);
+        var inMatchup = !selected || selected.indexOf(p.name) >= 0;
+        var v = inMatchup ? personValue(p, metric, period, vs) : null;
+        slot.textContent = v == null ? "\u2014" : fmtTree(metric, period, v);
         var person = slot.closest(".tree-person");
-        if (person) person.classList.toggle("leader", v != null && v === best);
+        if (person) {
+          person.classList.toggle("leader", inMatchup && v != null && best !== null && v === best);
+          person.classList.toggle("dimmed", !!selected && !inMatchup);
+        }
       });
       document.querySelectorAll(".metric-toggle button").forEach(function (btn) {
-        btn.setAttribute("aria-pressed", btn.dataset.metric === key ? "true" : "false");
+        btn.setAttribute("aria-pressed", btn.dataset.metric === metric ? "true" : "false");
       });
-      showBigStat(key);
+
+      if (strip) strip.hidden = false;
+      var stat = bigStat(metric, period, vs);
+      if (hsLabel) hsLabel.textContent = stat.label;
+      if (hsValue) {
+        if (stat.value == null) {
+          countToken += 1;
+          hsValue.textContent = "\u2014";
+        } else if (period === "season") {
+          countUp(hsValue, stat.value, fmtWhole);
+        } else {
+          countUp(hsValue, stat.value, function (v) { return fmtBig(metric, v); });
+        }
+      }
     }
+
     document.querySelectorAll(".metric-toggle button").forEach(function (btn) {
-      btn.addEventListener("click", function () { showMetric(btn.dataset.metric); });
+      btn.addEventListener("click", function () {
+        currentMetric = btn.dataset.metric;
+        renderHero();
+      });
     });
-    showMetric("steps");
+    // Main-script handlers were registered first, so by the time
+    // these run the tab/day/Versus state has already changed.
+    document.querySelectorAll(".toggle button").forEach(function (btn) {
+      btn.addEventListener("click", renderHero);
+    });
+    ["day-yesterday", "day-today"].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", renderHero);
+    });
+    ["vs-p1", "vs-p2"].forEach(function (id) {
+      var select = document.getElementById(id);
+      if (select) select.addEventListener("change", renderHero);
+    });
+    document.querySelectorAll("#vs-window button").forEach(function (btn) {
+      btn.addEventListener("click", renderHero);
+    });
+    window.addEventListener("hashchange", renderHero);
+    renderHero();
   } catch (e) { /* hero is decorative; never break the board */ }
 })();
 </script>

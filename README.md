@@ -31,10 +31,12 @@ original depends on.
 The board logic in `index.html` is the original board's logic, unchanged
 apart from the data/asset URLs, chart colour literals adjusted for
 the light/dark backgrounds, and an added hero (family tree with a
-Steps / Sleep / Recovery / Strain toggle, a big weekly stat that
-follows the toggle — family steps total, or the members' average
-sleep / recovery / strain for the week — and a one-line standings
-summary read from `BOARD_DATA`). Tapping a person's photo (family
+Steps / Sleep / Recovery / Strain toggle, tree numbers, leader
+highlight and a big stat that all follow both the metric toggle
+and the Daily / Weekly / Monthly / Lifetime / Versus period tab —
+daily values, weekly/monthly aggregates, lifetime category weeks
+won, or the Versus head-to-head with the other four dimmed — and
+a one-line standings summary read from `BOARD_DATA`). Tapping a person's photo (family
 tree, points list or Versus) opens a full-screen detail sheet with
 their today / points breakdown / this week / last 30 days / steps
 trend / lifetime stats, all computed in the browser from the same
